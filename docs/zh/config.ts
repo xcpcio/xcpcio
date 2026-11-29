@@ -147,6 +147,7 @@ const ICPCs: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: "World Finals", link: "/zh/site/icpc/2019/world-finals" },
+      { text: "银川", link: "/zh/site/icpc/2019/yinchuan" },
       { text: "Hong Kong", link: "/zh/site/icpc/2019/hongkong" },
       { text: "EC Final", link: "/zh/site/icpc/2019/ec-final" },
     ],
