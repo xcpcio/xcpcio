@@ -182,9 +182,16 @@ describe("icpc event feed", () => {
       started: "2023-05-14T01:10:00.000Z",
       ended: "2023-05-14T06:10:00.000Z",
       frozen: "2023-05-14T05:10:00.000Z",
-      thawed: "2023-05-14T06:10:00.000Z",
-      finalized: "2023-05-14T06:10:00.000Z",
-      end_of_updates: "2023-05-14T06:10:00.000Z",
+      thawed: "2023-05-14T06:10:00.001Z",
+      finalized: "2023-05-14T06:10:00.001Z",
+      end_of_updates: "2023-05-14T06:10:00.002Z",
     });
+
+    expect(Date.parse(state.data.started)).toBeLessThan(Date.parse(state.data.frozen));
+    expect(Date.parse(state.data.frozen)).toBeLessThan(Date.parse(state.data.ended));
+    expect(Date.parse(state.data.ended)).toBeLessThan(Date.parse(state.data.thawed));
+    expect(Date.parse(state.data.ended)).toBeLessThan(Date.parse(state.data.finalized));
+    expect(Date.parse(state.data.thawed)).toBeLessThan(Date.parse(state.data.end_of_updates));
+    expect(Date.parse(state.data.finalized)).toBeLessThan(Date.parse(state.data.end_of_updates));
   });
 });

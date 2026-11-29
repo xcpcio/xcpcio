@@ -520,13 +520,20 @@ export class ICPCEventFeedConverter {
       }
     }
 
+    // Board data does not carry thaw/finalization timestamps. Emit a synthetic
+    // final snapshot while preserving the spec's strict ordering:
+    // started < frozen < ended < thawed/finalized < end_of_updates.
+    const thawedTime = endTime + 1;
+    const finalizedTime = endTime + 1;
+    const endOfUpdatesTime = endTime + 2;
+
     emit("state", null, {
       started: formatAbstime(startTime),
       ended: formatAbstime(endTime),
       frozen: freezeSeconds > 0 ? formatAbstime(contest.freezeTime.valueOf()) : null,
-      thawed: freezeSeconds > 0 ? formatAbstime(endTime) : null,
-      finalized: formatAbstime(endTime),
-      end_of_updates: formatAbstime(endTime),
+      thawed: freezeSeconds > 0 ? formatAbstime(thawedTime) : null,
+      finalized: formatAbstime(finalizedTime),
+      end_of_updates: formatAbstime(endOfUpdatesTime),
     });
 
     return `${events.map(event => JSON.stringify(event)).join("\n")}\n`;
