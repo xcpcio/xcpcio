@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 const $toast = useToast();
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 
 const { copy, isSupported } = useClipboard();
@@ -201,8 +201,8 @@ async function onClickForICPCEventFeedDownload() {
         v-if="currentItem.value === 'icpc-event-feed'"
         flex flex-col items-center gap-3
       >
-        <p text-sm text-gray-500>
-          CCS 2023-06 event feed generated from board data. Source files, accounts, clarifications, and persons are not included.
+        <p w-full max-w-160 whitespace-pre-line text-left text-sm text-gray-500>
+          {{ t('utility.event_feed_note') }}
         </p>
 
         <button

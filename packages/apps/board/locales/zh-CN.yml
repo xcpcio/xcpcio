@@ -107,6 +107,16 @@ utility:
   image_team: 队伍
   image_solved: 过题数
   image_penalty: 罚时
+  event_feed_note: |-
+    基于榜单数据生成的 CCS 2023-06 event feed。
+    它是最终快照，而非原始事件流。
+    各类 ID 可能经过清洗或重新生成。
+    判题与 run 记录由提交的最终状态推导。
+    时间字段为构造值，且没有逐测试点结果。
+    语言元数据、判题类型和奖项均为推导或构造。
+    赛后 state 时间点为合成值。
+    提交文件链接为占位符。
+    不包含源码文件、账号、clarification 和人员（persons）信息。
 
 standings:
   start_time: 开始时间
