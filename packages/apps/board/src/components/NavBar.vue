@@ -78,6 +78,8 @@ function toTop() {
           :href="GITHUB_URL"
           target="_blank"
           title="GitHub"
+          data-umami-event="github-click"
+          data-umami-event-location="navbar"
         >
           <div i-carbon-logo-github />
         </a>
