@@ -55,6 +55,8 @@
                 rel="noreferrer"
                 target="_blank"
                 title="GitHub"
+                data-umami-event="github-click"
+                data-umami-event-location="footer"
               >
                 GitHub
               </a>
