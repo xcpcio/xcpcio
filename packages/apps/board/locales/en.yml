@@ -107,6 +107,16 @@ utility:
   image_team: Team
   image_solved: Solved
   image_penalty: Penalty
+  event_feed_note: |-
+    CCS 2023-06 event feed generated from board data.
+    It is a final snapshot, not the original event history.
+    Identifiers may be sanitized.
+    Judgements and runs are derived from each submission's final status.
+    Their timing is synthesized; there are no per-test results.
+    Language metadata, judgement types, and awards are synthesized or derived.
+    Post-contest state timestamps are synthetic.
+    Submission file links are placeholders.
+    Source files, accounts, clarifications, and persons are not included.
 
 standings:
   start_time: Start
