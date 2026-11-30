@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Rank } from "@xcpcio/core";
 import type { Lang } from "@xcpcio/types";
-import { CodeforcesGymGhostDATConverter, GeneralExcelConverter, ICPCStandingsCsvConverter } from "@xcpcio/core";
+import { CodeforcesGymGhostDATConverter, GeneralExcelConverter, ICPCEventFeedConverter, ICPCStandingsCsvConverter } from "@xcpcio/core";
 
 import FileSaver from "file-saver";
 import sleep from "sleep-promise";
@@ -35,6 +35,10 @@ const options = ref([
     value: "icpc-standings-csv",
     text: "ICPC Standings(csv)",
   },
+  {
+    value: "icpc-event-feed",
+    text: "ICPC Event Feed(ndjson)",
+  },
 ]);
 
 const btnDisable = ref({
@@ -42,6 +46,7 @@ const btnDisable = ref({
   CfDatCopy: false,
   GeneralXLSXDownload: false,
   ICPCStandingsCsvDownload: false,
+  ICPCEventFeedDownload: false,
 });
 
 const includeFakeRussianTeams = ref(false);
@@ -100,6 +105,20 @@ async function onClickForICPCStandingsCsvDownload() {
   FileSaver.saveAs(blob, "standings.csv");
 
   btnDisable.value.ICPCStandingsCsvDownload = false;
+}
+
+async function onClickForICPCEventFeedDownload() {
+  btnDisable.value.ICPCEventFeedDownload = true;
+  await waitDisabled();
+
+  try {
+    const converter = new ICPCEventFeedConverter();
+    const ndjson = converter.convert(rank.value);
+    const blob = new Blob([ndjson], { type: "application/x-ndjson;charset=utf-8" });
+    FileSaver.saveAs(blob, "event-feed.ndjson");
+  } finally {
+    btnDisable.value.ICPCEventFeedDownload = false;
+  }
 }
 </script>
 
@@ -173,6 +192,23 @@ async function onClickForICPCStandingsCsvDownload() {
           :disabled="btnDisable.ICPCStandingsCsvDownload"
           btn
           @click="onClickForICPCStandingsCsvDownload"
+        >
+          Download
+        </button>
+      </div>
+
+      <div
+        v-if="currentItem.value === 'icpc-event-feed'"
+        flex flex-col items-center gap-3
+      >
+        <p text-sm text-gray-500>
+          CCS 2023-06 event feed generated from board data. Source files, accounts, clarifications, and persons are not included.
+        </p>
+
+        <button
+          :disabled="btnDisable.ICPCEventFeedDownload"
+          btn
+          @click="onClickForICPCEventFeedDownload"
         >
           Download
         </button>
