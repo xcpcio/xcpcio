@@ -115,7 +115,7 @@ export default defineConfig({
       {},
       `
       try {
-        var umamiJSUrl = "https://umami.h.dup4.cn/script.js";
+        var umamiJSUrl = "https://xcpcio.com/umami/script.js";
         var umamiWebsiteId = "7a1a32ad-1684-4613-a7a4-589ba62f9b57";
         (function () {
           var script = document.createElement("script");
