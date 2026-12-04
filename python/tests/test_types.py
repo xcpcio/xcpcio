@@ -1,5 +1,5 @@
 from xcpcio import constants
-from xcpcio.types import BalloonColor, ContestOptions, Image, SubmissionReaction
+from xcpcio.types import BalloonColor, ContestOptions, Image, Problem, SubmissionReaction
 
 
 class TestImage:
@@ -57,6 +57,22 @@ class TestBalloonColor:
         color_json = color.model_dump_json()
         reconstructed_color = BalloonColor.model_validate_json(color_json)
         assert reconstructed_color == color
+
+
+class TestProblem:
+    """Test cases for Problem Pydantic model"""
+
+    def test_problem_test_data_count(self):
+        problem = Problem(id="0", label="A", test_data_count=10)
+
+        assert problem.test_data_count == 10
+        assert problem.model_dump(exclude_none=True)["test_data_count"] == 10
+
+    def test_problem_without_test_data_count(self):
+        problem = Problem(id="0", label="A")
+
+        assert problem.test_data_count is None
+        assert "test_data_count" not in problem.model_dump(exclude_none=True)
 
 
 class TestContestOptions:

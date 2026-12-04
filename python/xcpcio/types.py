@@ -139,6 +139,8 @@ class Problem(BaseModel):
     time_limit: Optional[str] = None
     memory_limit: Optional[str] = None
 
+    test_data_count: Optional[int] = None
+
     balloon_color: Optional[BalloonColor] = None
 
 
@@ -147,6 +149,12 @@ Problems = List[Problem]
 
 class SubmissionReaction(BaseModel):
     url: str
+
+
+class SubmissionRun(BaseModel):
+    ordinal: int = 0
+    status: SubmissionStatus = constants.SUBMISSION_STATUS_UNKNOWN
+    run_time: Optional[float] = None
 
 
 class Submission(BaseModel):
@@ -159,6 +167,8 @@ class Submission(BaseModel):
 
     time: Optional[int] = None
     language: Optional[str] = None
+
+    runs: Optional[List[SubmissionRun]] = None
 
     is_ignore: Optional[bool] = None
 

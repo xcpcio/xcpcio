@@ -3,7 +3,7 @@ import json
 import pytest
 
 from xcpcio import constants
-from xcpcio.types import SubmissionReaction, Submission, Submissions
+from xcpcio.types import SubmissionReaction, Submission, SubmissionRun, Submissions
 
 
 class TestSubmission:
@@ -19,6 +19,7 @@ class TestSubmission:
         assert submission.status == constants.SUBMISSION_STATUS_UNKNOWN
         assert submission.time is None
         assert submission.language is None
+        assert submission.runs is None
         assert submission.is_ignore is None
         assert submission.reaction is None
 
@@ -98,6 +99,31 @@ class TestSubmission:
         reconstructed_submission = Submission.model_validate_json(submission_json)
         assert reconstructed_submission == submission
         assert reconstructed_submission.reaction.url == "https://example.com/reaction.mp4"
+
+    def test_submission_with_runs_serialization(self):
+        """Test Submission with runs serialization"""
+        submission = Submission(
+            id="sub_004",
+            status=constants.SUBMISSION_STATUS_WRONG_ANSWER,
+            team_id="team004",
+            problem_id=4,
+            timestamp=1234567893,
+            runs=[
+                SubmissionRun(ordinal=1, status=constants.SUBMISSION_STATUS_ACCEPTED, run_time=0.12),
+                SubmissionRun(ordinal=2, status=constants.SUBMISSION_STATUS_WRONG_ANSWER, run_time=0.34),
+            ],
+        )
+
+        # Test model_dump
+        submission_dict = submission.model_dump(exclude_none=True)
+        assert submission_dict["runs"] == [
+            {"ordinal": 1, "status": constants.SUBMISSION_STATUS_ACCEPTED, "run_time": 0.12},
+            {"ordinal": 2, "status": constants.SUBMISSION_STATUS_WRONG_ANSWER, "run_time": 0.34},
+        ]
+
+        # Test JSON round-trip
+        reconstructed_submission = Submission.model_validate_json(submission.model_dump_json())
+        assert reconstructed_submission == submission
 
 
 class TestSubmissions:

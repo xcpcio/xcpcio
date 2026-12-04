@@ -20,7 +20,7 @@ const ProblemStatistics = defineAsyncComponent({
   timeout: 15000,
 });
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 
 const isHidden = computed({
@@ -73,8 +73,8 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
             space-y-3 md:space-y-0
           >
             <div
-              flex flex-row
-              space-x-3
+              flex flex-col
+              space-y-1
             >
               <h3
                 text-gray-900 dark:text-white
@@ -83,6 +83,13 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
               >
                 {{ headerTitle }}
               </h3>
+
+              <div
+                v-if="problem.testDataCount !== undefined"
+                class="text-sm text-gray-500 dark:text-gray-400"
+              >
+                {{ t("problem.test_cases", { count: problem.testDataCount }) }}
+              </div>
             </div>
 
             <ModalMenu

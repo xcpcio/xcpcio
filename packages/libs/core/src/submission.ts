@@ -1,4 +1,4 @@
-import type { Submission as ISubmission, Submissions as ISubmissions, SubmissionReaction, TimeUnit } from "@xcpcio/types";
+import type { Submission as ISubmission, SubmissionRun as ISubmissionRun, Submissions as ISubmissions, SubmissionReaction, TimeUnit } from "@xcpcio/types";
 import type { Contest } from "./contest";
 
 import { SubmissionStatus } from "@xcpcio/types";
@@ -11,6 +11,21 @@ import {
   stringToSubmissionStatus,
 } from "./submission-status";
 
+export class SubmissionRun {
+  ordinal: number;
+  status: SubmissionStatus;
+  runTime?: number;
+
+  constructor() {
+    this.ordinal = 0;
+    this.status = SubmissionStatus.UNKNOWN;
+  }
+
+  isAccepted() {
+    return isAccepted(this.status);
+  }
+}
+
 export class Submission {
   id: string;
   teamId: string;
@@ -20,6 +35,8 @@ export class Submission {
 
   time?: number;
   language?: string;
+
+  runs?: SubmissionRun[];
 
   reaction?: SubmissionReaction;
   externalUrl?: string;
@@ -153,6 +170,18 @@ export function createSubmission(submissionJSON: ISubmission, contest?: Contest)
 
   if (submissionJSON.language) {
     s.language = submissionJSON.language;
+  }
+
+  if (Array.isArray(submissionJSON.runs)) {
+    s.runs = submissionJSON.runs
+      .map((runJSON: ISubmissionRun) => {
+        const run = new SubmissionRun();
+        run.ordinal = Number(runJSON.ordinal);
+        run.status = stringToSubmissionStatus(runJSON.status);
+        run.runTime = runJSON.run_time;
+        return run;
+      })
+      .sort((lhs, rhs) => lhs.ordinal - rhs.ordinal);
   }
 
   if (submissionJSON.reaction) {

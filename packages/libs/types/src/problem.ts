@@ -9,6 +9,8 @@ export interface Problem {
   time_limit?: string;
   memory_limit?: string;
 
+  test_data_count?: number;
+
   balloon_color?: BalloonColor;
 }
 

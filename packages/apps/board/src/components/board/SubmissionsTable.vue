@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Rank, SelectOptionItem, Submissions } from "@xcpcio/core";
+import type { Rank, SelectOptionItem, SubmissionRun, Submissions } from "@xcpcio/core";
 import type { Lang, SubmissionReaction, SubmissionStatus } from "@xcpcio/types";
 
 import { Pagination } from "@board/composables/pagination";
 import { Submission } from "@xcpcio/core";
-import { SubmissionStatusToString } from "@xcpcio/types";
+import { SubmissionStatusToSimpleString, SubmissionStatusToString } from "@xcpcio/types";
 
 import "@board/styles/submission-status-filter.css";
 
@@ -205,6 +205,80 @@ const currentSubmissions = computed(() => {
 });
 
 const notShowing = ref(false);
+
+const columnCount = computed(() => {
+  let count = 4; // problem, team, status, submit time
+
+  if (rank.value.contest.options.enableOrganization) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionHasTimeField) {
+    count++;
+  }
+
+  if (notShowing.value) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionHasLanguageField) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionEnableActionField) {
+    count++;
+  }
+
+  return count;
+});
+
+const expandedSubmissionIds = ref<Set<string>>(new Set());
+
+function getRuns(s: Submission) {
+  return s.runs ?? [];
+}
+
+function hasRuns(s: Submission) {
+  return getRuns(s).length > 0;
+}
+
+function isRunsExpanded(s: Submission) {
+  return expandedSubmissionIds.value.has(s.id);
+}
+
+function toggleRuns(s: Submission) {
+  if (!hasRuns(s)) {
+    return;
+  }
+
+  const next = new Set(expandedSubmissionIds.value);
+
+  if (next.has(s.id)) {
+    next.delete(s.id);
+  } else {
+    next.add(s.id);
+  }
+
+  expandedSubmissionIds.value = next;
+}
+
+function getPassedRunCount(s: Submission) {
+  return getRuns(s).filter(run => run.isAccepted()).length;
+}
+
+function getTestCount(s: Submission) {
+  return rank.value.contest.problemsMap.get(s.problemId)?.testDataCount ?? getRuns(s).length;
+}
+
+function getRunTooltip(run: SubmissionRun) {
+  let tooltip = `#${run.ordinal} · ${SubmissionStatusToString[run.status]}`;
+
+  if (run.runTime !== undefined) {
+    tooltip += ` · ${run.runTime} s`;
+  }
+
+  return tooltip;
+}
 
 function getProblemLabelColorClass(s: Submission) {
   const defaultClass = "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300";
@@ -475,12 +549,17 @@ function closeRealtimeStreamModal() {
 
                   <td
                     scope="row"
-                    :class="[s.status.toString()]"
+                    :class="[s.status.toString(), hasRuns(s) ? 'cursor-pointer select-none' : '']"
                     whitespace-nowrap px-4 py-2
-                    flex items-center
+                    flex items-center gap-1
                     font-bold
+                    @click="toggleRuns(s)"
                   >
                     {{ SubmissionStatusToString[s.status] }}
+                    <span
+                      v-if="hasRuns(s)"
+                      :class="isRunsExpanded(s) ? 'i-material-symbols-keyboard-arrow-up' : 'i-material-symbols-keyboard-arrow-down'"
+                    />
                   </td>
 
                   <td
@@ -564,6 +643,47 @@ function closeRealtimeStreamModal() {
                         </a>
                         <template #popper>
                           View on Source Platform
+                        </template>
+                      </Tooltip>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr
+                  v-if="isRunsExpanded(s)"
+                  class="border-b bg-gray-50 dark:border-gray-600 dark:bg-gray-800"
+                >
+                  <td
+                    :colspan="columnCount"
+                    class="px-4 py-2"
+                  >
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold text-gray-500 dark:text-gray-400">
+                        {{ t("submission.test_results") }}
+                      </span>
+
+                      <span class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ t("submission.tests_passed", { passed: getPassedRunCount(s), total: getTestCount(s) }) }}
+                      </span>
+
+                      <Tooltip
+                        v-for="run in getRuns(s)"
+                        :key="run.ordinal"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5 text-xs dark:border-gray-600"
+                        >
+                          <span class="text-gray-400">#{{ run.ordinal }}</span>
+                          <span
+                            class="font-bold"
+                            :class="[run.status.toString()]"
+                          >
+                            {{ SubmissionStatusToSimpleString[run.status] }}
+                          </span>
+                        </span>
+
+                        <template #popper>
+                          {{ getRunTooltip(run) }}
                         </template>
                       </Tooltip>
                     </div>

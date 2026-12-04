@@ -4,6 +4,12 @@ export interface SubmissionReaction {
   url: string;
 }
 
+export interface SubmissionRun {
+  ordinal: number;
+  status: SubmissionStatus | string;
+  run_time?: number;
+}
+
 export interface Submission {
   id?: string;
   submission_id?: string;
@@ -15,6 +21,8 @@ export interface Submission {
 
   time?: number;
   language?: string;
+
+  runs?: SubmissionRun[];
 
   is_ignore?: boolean;
 
