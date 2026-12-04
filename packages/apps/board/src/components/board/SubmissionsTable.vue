@@ -232,10 +232,80 @@ const columnCount = computed(() => {
   return count;
 });
 
+interface JudgementGroup {
+  id: string;
+  runs: SubmissionRun[];
+}
+
 const expandedSubmissionIds = ref<Set<string>>(new Set());
+const selectedJudgementIndexes = ref<Record<string, number>>({});
 
 function getRuns(s: Submission) {
   return s.runs ?? [];
+}
+
+function getJudgementGroups(s: Submission): JudgementGroup[] {
+  const groups: JudgementGroup[] = [];
+  const groupMap = new Map<string, JudgementGroup>();
+
+  for (const run of getRuns(s)) {
+    const id = run.judgementId ?? "";
+    let group = groupMap.get(id);
+
+    if (!group) {
+      group = { id, runs: [] };
+      groupMap.set(id, group);
+      groups.push(group);
+    }
+
+    group.runs.push(run);
+  }
+
+  for (const group of groups) {
+    group.runs.sort((lhs, rhs) => lhs.ordinal - rhs.ordinal);
+  }
+
+  return groups;
+}
+
+function getLatestJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+  let latestIndex = groups.length - 1;
+  let latestJudgementId = Number.NaN;
+
+  for (let i = 0; i < groups.length; i++) {
+    const judgementId = Number(groups[i].id);
+
+    if (!Number.isNaN(judgementId) && (Number.isNaN(latestJudgementId) || judgementId > latestJudgementId)) {
+      latestIndex = i;
+      latestJudgementId = judgementId;
+    }
+  }
+
+  return latestIndex;
+}
+
+function getSelectedJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+  const index = selectedJudgementIndexes.value[s.id];
+
+  if (index !== undefined && index >= 0 && index < groups.length) {
+    return index;
+  }
+
+  return getLatestJudgementIndex(s);
+}
+
+function selectJudgement(s: Submission, index: number) {
+  selectedJudgementIndexes.value = {
+    ...selectedJudgementIndexes.value,
+    [s.id]: index,
+  };
+}
+
+function getSelectedRuns(s: Submission) {
+  const groups = getJudgementGroups(s);
+  return groups[getSelectedJudgementIndex(s)]?.runs ?? [];
 }
 
 function hasRuns(s: Submission) {
@@ -263,11 +333,11 @@ function toggleRuns(s: Submission) {
 }
 
 function getPassedRunCount(s: Submission) {
-  return getRuns(s).filter(run => run.isAccepted()).length;
+  return getSelectedRuns(s).filter(run => run.isAccepted()).length;
 }
 
 function getTestCount(s: Submission) {
-  return rank.value.contest.problemsMap.get(s.problemId)?.testDataCount ?? getRuns(s).length;
+  return rank.value.contest.problemsMap.get(s.problemId)?.testDataCount ?? getSelectedRuns(s).length;
 }
 
 function getRunTooltip(run: SubmissionRun) {
@@ -662,13 +732,31 @@ function closeRealtimeStreamModal() {
                         {{ t("submission.test_results") }}
                       </span>
 
+                      <div
+                        v-if="getJudgementGroups(s).length > 1"
+                        class="flex flex-wrap items-center gap-1"
+                      >
+                        <button
+                          v-for="(group, index) in getJudgementGroups(s)"
+                          :key="group.id || index"
+                          type="button"
+                          class="rounded border px-1.5 py-0.5 text-xs"
+                          :class="index === getSelectedJudgementIndex(s)
+                            ? 'border-primary-500 bg-primary-50 font-bold text-primary-700 dark:border-primary-400 dark:bg-primary-900 dark:text-primary-300'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700'"
+                          @click="selectJudgement(s, index)"
+                        >
+                          {{ t("submission.judgement", { index: index + 1 }) }}
+                        </button>
+                      </div>
+
                       <span class="text-xs text-gray-500 dark:text-gray-400">
                         {{ t("submission.tests_passed", { passed: getPassedRunCount(s), total: getTestCount(s) }) }}
                       </span>
 
                       <Tooltip
-                        v-for="run in getRuns(s)"
-                        :key="run.ordinal"
+                        v-for="(run, index) in getSelectedRuns(s)"
+                        :key="`${run.judgementId ?? ''}-${run.ordinal}-${index}`"
                       >
                         <span
                           class="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5 text-xs dark:border-gray-600"

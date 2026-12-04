@@ -31,6 +31,35 @@ describe("submission", () => {
     ]);
   });
 
+  it("keeps runs from multiple judgements of the same submission apart", () => {
+    const [submission] = createSubmissions([
+      {
+        id: "1",
+        team_id: "team-1",
+        problem_id: "0",
+        timestamp: 60,
+        status: "accepted",
+        runs: [
+          { judgement_id: "10", ordinal: 1, status: "WA", run_time: 0.1 },
+          { judgement_id: "10", ordinal: 2, status: "AC", run_time: 0.2 },
+          { judgement_id: "12", ordinal: 1, status: "AC", run_time: 0.3 },
+          { judgement_id: "12", ordinal: 2, status: null, run_time: 0.4 },
+        ],
+      },
+    ]);
+
+    expect(submission.runs?.map(run => ({
+      judgementId: run.judgementId,
+      ordinal: run.ordinal,
+      status: run.status,
+    }))).toEqual([
+      { judgementId: "10", ordinal: 1, status: "WRONG_ANSWER" },
+      { judgementId: "12", ordinal: 1, status: "ACCEPTED" },
+      { judgementId: "10", ordinal: 2, status: "ACCEPTED" },
+      { judgementId: "12", ordinal: 2, status: "UNKNOWN" },
+    ]);
+  });
+
   it("leaves runs undefined when absent", () => {
     const [submission] = createSubmissions([
       {

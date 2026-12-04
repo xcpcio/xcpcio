@@ -12,6 +12,7 @@ import {
 } from "./submission-status";
 
 export class SubmissionRun {
+  judgementId?: string;
   ordinal: number;
   status: SubmissionStatus;
   runTime?: number;
@@ -176,9 +177,15 @@ export function createSubmission(submissionJSON: ISubmission, contest?: Contest)
     s.runs = submissionJSON.runs
       .map((runJSON: ISubmissionRun) => {
         const run = new SubmissionRun();
+
+        if (runJSON.judgement_id !== undefined && runJSON.judgement_id !== null) {
+          run.judgementId = String(runJSON.judgement_id);
+        }
+
         run.ordinal = Number(runJSON.ordinal);
-        run.status = stringToSubmissionStatus(runJSON.status);
+        run.status = stringToSubmissionStatus(runJSON.status ?? "");
         run.runTime = runJSON.run_time;
+
         return run;
       })
       .sort((lhs, rhs) => lhs.ordinal - rhs.ordinal);

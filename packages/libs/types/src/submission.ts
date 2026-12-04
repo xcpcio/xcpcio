@@ -5,8 +5,9 @@ export interface SubmissionReaction {
 }
 
 export interface SubmissionRun {
+  judgement_id?: string;
   ordinal: number;
-  status: SubmissionStatus | string;
+  status?: SubmissionStatus | string | null;
   run_time?: number;
 }
 

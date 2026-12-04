@@ -152,8 +152,9 @@ class SubmissionReaction(BaseModel):
 
 
 class SubmissionRun(BaseModel):
+    judgement_id: Optional[str] = None
     ordinal: int = 0
-    status: SubmissionStatus = constants.SUBMISSION_STATUS_UNKNOWN
+    status: Optional[SubmissionStatus] = constants.SUBMISSION_STATUS_UNKNOWN
     run_time: Optional[float] = None
 
 

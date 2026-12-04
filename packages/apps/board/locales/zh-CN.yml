@@ -44,6 +44,7 @@ problem_statistics:
 submission:
   test_results: 测试结果
   tests_passed: "{passed}/{total} 通过"
+  judgement: "第 {index} 次评测"
 
 submission_statistics:
   all_submissions: 全部提交统计

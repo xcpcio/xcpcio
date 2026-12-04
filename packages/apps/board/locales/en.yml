@@ -44,6 +44,7 @@ problem_statistics:
 submission:
   test_results: Test results
   tests_passed: "{passed}/{total} passed"
+  judgement: "Judgement {index}"
 
 submission_statistics:
   all_submissions: All Submissions
