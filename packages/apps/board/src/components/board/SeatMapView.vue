@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Rank, SeatMap, SeatMapSection, Team } from "@xcpcio/core";
 import type { Lang } from "@xcpcio/types";
+import type { SegmentedControlOption } from "../common/SegmentedControl.vue";
 
 const props = defineProps<{
   rank: Rank;
@@ -81,6 +82,24 @@ const sectionLayouts = computed<SectionLayout[]>(() => props.seatMap.sections.ma
   };
 }));
 
+// Show one section at a time; multiple sections become tabs instead of stacking.
+const activeSection = ref("0");
+
+const sectionOptions = computed<SegmentedControlOption[]>(() => sectionLayouts.value.map((layout, idx) => ({
+  value: String(idx),
+  label: layout.section.title.getOrDefault(lang.value) || `#${idx + 1}`,
+})));
+
+const activeLayout = computed(() => {
+  return sectionLayouts.value[Number(activeSection.value)] ?? sectionLayouts.value[0];
+});
+
+watch(sectionLayouts, (layouts) => {
+  if (Number(activeSection.value) >= layouts.length) {
+    activeSection.value = "0";
+  }
+});
+
 // Build seat ID to team mapping
 const seatToTeam = computed(() => {
   return props.seatMap.buildSeatToTeamMap(props.allTeams);
@@ -88,6 +107,10 @@ const seatToTeam = computed(() => {
 
 // One shared hover tooltip instead of a floating-vue Tooltip per seat.
 const hoveredSeat = ref<{ text: string; x: number; y: number } | null>(null);
+
+watch(activeSection, () => {
+  hoveredSeat.value = null;
+});
 
 function getTooltipContent(seatId: string): string {
   const team = seatToTeam.value.get(seatId);
@@ -152,19 +175,25 @@ function getRowLabelStyle() {
 
 <template>
   <div class="seat-map-container" flex="~ col items-center">
+    <SegmentedControl
+      v-if="sectionOptions.length > 1"
+      v-model="activeSection"
+      :options="sectionOptions"
+      mb-6
+    />
+
     <div
-      v-for="(layout, sectionIdx) in sectionLayouts"
-      :key="sectionIdx"
+      v-if="activeLayout"
       class="seat-map-section"
       mb-8
     >
       <h3
-        v-if="layout.section.title.getOrDefault(lang)"
+        v-if="sectionOptions.length <= 1 && activeLayout.section.title.getOrDefault(lang)"
         text="lg center gray-700 dark:gray-300"
         font="semibold"
         mb-4
       >
-        {{ layout.section.title.getOrDefault(lang) }}
+        {{ activeLayout.section.title.getOrDefault(lang) }}
       </h3>
 
       <div
@@ -178,13 +207,13 @@ function getRowLabelStyle() {
       >
         <!-- Row labels -->
         <div
-          v-if="layout.section.rowLabels.length > 0"
+          v-if="activeLayout.section.rowLabels.length > 0"
           class="row-labels"
           flex="~ col"
           mr-3
         >
           <div
-            v-for="(label, rowIdx) in layout.section.rowLabels"
+            v-for="(label, rowIdx) in activeLayout.section.rowLabels"
             :key="rowIdx"
             :style="getRowLabelStyle()"
             flex="~ items-center justify-center"
@@ -197,8 +226,8 @@ function getRowLabelStyle() {
         </div>
 
         <!-- Seat grid: only non-empty seats are rendered, placed explicitly -->
-        <div :style="getSectionGridStyle(layout)">
-          <template v-for="row in layout.rows" :key="row.rowIdx">
+        <div :style="getSectionGridStyle(activeLayout)">
+          <template v-for="row in activeLayout.rows" :key="row.rowIdx">
             <div
               v-for="seat in row.seats"
               :key="seat.seatId"
