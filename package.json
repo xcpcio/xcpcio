@@ -1,7 +1,7 @@
 {
   "name": "@xcpcio/monorepo",
   "type": "module",
-  "version": "0.101.2",
+  "version": "0.102.0",
   "private": true,
   "packageManager": "pnpm@12.22.0",
   "engines": {
