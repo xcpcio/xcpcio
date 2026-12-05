@@ -109,9 +109,19 @@ class TestSubmission:
             problem_id=4,
             timestamp=1234567893,
             runs=[
-                SubmissionRun(judgement_id="10", ordinal=1, status=constants.SUBMISSION_STATUS_ACCEPTED, run_time=0.12),
                 SubmissionRun(
-                    judgement_id="12", ordinal=1, status=constants.SUBMISSION_STATUS_WRONG_ANSWER, run_time=0.34
+                    judgement_id="10",
+                    current=False,
+                    ordinal=1,
+                    status=constants.SUBMISSION_STATUS_ACCEPTED,
+                    run_time=0.12,
+                ),
+                SubmissionRun(
+                    judgement_id="12",
+                    current=True,
+                    ordinal=1,
+                    status=constants.SUBMISSION_STATUS_WRONG_ANSWER,
+                    run_time=0.34,
                 ),
             ],
         )
@@ -119,8 +129,20 @@ class TestSubmission:
         # Test model_dump
         submission_dict = submission.model_dump(exclude_none=True)
         assert submission_dict["runs"] == [
-            {"judgement_id": "10", "ordinal": 1, "status": constants.SUBMISSION_STATUS_ACCEPTED, "run_time": 0.12},
-            {"judgement_id": "12", "ordinal": 1, "status": constants.SUBMISSION_STATUS_WRONG_ANSWER, "run_time": 0.34},
+            {
+                "judgement_id": "10",
+                "current": False,
+                "ordinal": 1,
+                "status": constants.SUBMISSION_STATUS_ACCEPTED,
+                "run_time": 0.12,
+            },
+            {
+                "judgement_id": "12",
+                "current": True,
+                "ordinal": 1,
+                "status": constants.SUBMISSION_STATUS_WRONG_ANSWER,
+                "run_time": 0.34,
+            },
         ]
 
         # Test JSON round-trip

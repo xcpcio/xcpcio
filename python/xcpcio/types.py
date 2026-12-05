@@ -156,6 +156,7 @@ class SubmissionRun(BaseModel):
     ordinal: int = 0
     status: Optional[SubmissionStatus] = constants.SUBMISSION_STATUS_UNKNOWN
     run_time: Optional[float] = None
+    current: Optional[bool] = None
 
 
 class Submission(BaseModel):

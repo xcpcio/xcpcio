@@ -16,6 +16,7 @@ export class SubmissionRun {
   ordinal: number;
   status: SubmissionStatus;
   runTime?: number;
+  current?: boolean;
 
   constructor() {
     this.ordinal = 0;
@@ -180,6 +181,10 @@ export function createSubmission(submissionJSON: ISubmission, contest?: Contest)
 
         if (runJSON.judgement_id !== undefined && runJSON.judgement_id !== null) {
           run.judgementId = String(runJSON.judgement_id);
+        }
+
+        if (runJSON.current !== undefined && runJSON.current !== null) {
+          run.current = runJSON.current;
         }
 
         run.ordinal = Number(runJSON.ordinal);

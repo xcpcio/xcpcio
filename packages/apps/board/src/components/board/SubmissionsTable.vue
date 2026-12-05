@@ -285,6 +285,37 @@ function getLatestJudgementIndex(s: Submission) {
   return latestIndex;
 }
 
+function isCurrentJudgement(group: JudgementGroup) {
+  return group.runs.some(run => run.current === true);
+}
+
+function isExplicitlyNotCurrentJudgement(group: JudgementGroup) {
+  return group.runs.every(run => run.current === false);
+}
+
+function getDefaultJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+
+  // `current` is a judgement-level flag carried on each run (DOMjudge's `valid`).
+  const currentIndex = groups.findIndex(isCurrentJudgement);
+  if (currentIndex >= 0) {
+    return currentIndex;
+  }
+
+  // In the CCS API, `current` defaults to true when absent. If the data marks some
+  // judgements as non-current, the unmarked one is the current judgement.
+  const hasCurrentFlag = groups.some(group => group.runs.some(run => run.current !== undefined));
+  if (hasCurrentFlag) {
+    const unmarkedIndex = groups.findIndex(group => !isExplicitlyNotCurrentJudgement(group));
+    if (unmarkedIndex >= 0) {
+      return unmarkedIndex;
+    }
+  }
+
+  // Fall back to the latest judgement for data without the flag.
+  return getLatestJudgementIndex(s);
+}
+
 function getSelectedJudgementIndex(s: Submission) {
   const groups = getJudgementGroups(s);
   const index = selectedJudgementIndexes.value[s.id];
@@ -293,7 +324,7 @@ function getSelectedJudgementIndex(s: Submission) {
     return index;
   }
 
-  return getLatestJudgementIndex(s);
+  return getDefaultJudgementIndex(s);
 }
 
 function selectJudgement(s: Submission, index: number) {

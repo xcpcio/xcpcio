@@ -29,6 +29,7 @@ describe("submission", () => {
       { ordinal: 1, status: "WRONG_ANSWER", runTime: 0.1, isAccepted: false },
       { ordinal: 2, status: "ACCEPTED", runTime: 0.2, isAccepted: true },
     ]);
+    expect(submission.runs?.map(run => run.current)).toEqual([undefined, undefined]);
   });
 
   it("keeps runs from multiple judgements of the same submission apart", () => {
@@ -40,23 +41,24 @@ describe("submission", () => {
         timestamp: 60,
         status: "accepted",
         runs: [
-          { judgement_id: "10", ordinal: 1, status: "WA", run_time: 0.1 },
-          { judgement_id: "10", ordinal: 2, status: "AC", run_time: 0.2 },
-          { judgement_id: "12", ordinal: 1, status: "AC", run_time: 0.3 },
-          { judgement_id: "12", ordinal: 2, status: null, run_time: 0.4 },
+          { judgement_id: "10", current: false, ordinal: 1, status: "WA", run_time: 0.1 },
+          { judgement_id: "10", current: false, ordinal: 2, status: "AC", run_time: 0.2 },
+          { judgement_id: "12", current: true, ordinal: 1, status: "AC", run_time: 0.3 },
+          { judgement_id: "12", current: true, ordinal: 2, status: null, run_time: 0.4 },
         ],
       },
     ]);
 
     expect(submission.runs?.map(run => ({
       judgementId: run.judgementId,
+      current: run.current,
       ordinal: run.ordinal,
       status: run.status,
     }))).toEqual([
-      { judgementId: "10", ordinal: 1, status: "WRONG_ANSWER" },
-      { judgementId: "12", ordinal: 1, status: "ACCEPTED" },
-      { judgementId: "10", ordinal: 2, status: "ACCEPTED" },
-      { judgementId: "12", ordinal: 2, status: "UNKNOWN" },
+      { judgementId: "10", current: false, ordinal: 1, status: "WRONG_ANSWER" },
+      { judgementId: "12", current: true, ordinal: 1, status: "ACCEPTED" },
+      { judgementId: "10", current: false, ordinal: 2, status: "ACCEPTED" },
+      { judgementId: "12", current: true, ordinal: 2, status: "UNKNOWN" },
     ]);
   });
 
