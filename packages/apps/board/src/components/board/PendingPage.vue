@@ -124,10 +124,10 @@ const filteredTeamIds = computed(() => {
       mb-6
     >
       <!-- Filters on the left -->
-      <div flex="~ wrap gap-3 items-center" flex-1>
+      <div class="pending-filters" flex="~ wrap gap-3 items-center" flex-1 min-w-0 max-lg:basis-full max-lg:flex-nowrap>
         <div
           v-if="groupOptions.length > 0"
-          w-48
+          w-48 max-lg:w-20 max-lg:flex-none
         >
           <TheMultiSelect
             :options="groupOptions"
@@ -139,7 +139,7 @@ const filteredTeamIds = computed(() => {
 
         <div
           v-if="rank.contest.options.enableOrganization && orgOptions.length > 0"
-          w-80
+          w-80 max-lg:min-w-0 max-lg:w-auto max-lg:flex-1
         >
           <TheMultiSelect
             :options="orgOptions"
@@ -151,7 +151,7 @@ const filteredTeamIds = computed(() => {
 
         <div
           v-if="teamsOptions.length > 0"
-          w-80
+          w-80 max-lg:min-w-0 max-lg:w-auto max-lg:flex-1
         >
           <TheMultiSelect
             :options="teamsOptions"
@@ -206,3 +206,12 @@ const filteredTeamIds = computed(() => {
     </template>
   </div>
 </template>
+
+<style scoped>
+/* Mobile filters are narrow; keep the select placeholder on a single line. */
+.pending-filters :deep(.text) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
