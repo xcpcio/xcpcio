@@ -24,24 +24,29 @@ const isVisible = useElementVisibility(el);
 const titleEl = ref<HTMLDivElement | null>(null);
 const titleFontSize = ref<number | undefined>();
 
-const MOBILE_TITLE_MIN_FONT_SIZE = 10;
+const TITLE_MIN_FONT_SIZE = 10;
 
-function fitMobileTitle() {
-  if (isDesktopLayout.value) {
-    titleFontSize.value = undefined;
-    return;
-  }
+function titleOverflows(title: HTMLElement, isDesktop: boolean): boolean {
+  // Desktop shows the title on one line and shrinks the font to fit horizontally;
+  // mobile wraps it to two lines and shrinks the font to fit vertically.
+  return isDesktop
+    ? title.scrollWidth > title.clientWidth + 1
+    : title.scrollHeight > title.clientHeight + 1;
+}
 
+function fitTitle() {
   const title = titleEl.value;
   if (!title) {
+    titleFontSize.value = undefined;
     return;
   }
 
   title.style.fontSize = "";
   const baseFontSize = Number.parseFloat(getComputedStyle(title).fontSize);
+  const isDesktop = isDesktopLayout.value;
   let fontSize = baseFontSize;
 
-  while (fontSize > MOBILE_TITLE_MIN_FONT_SIZE && title.scrollHeight > title.clientHeight + 1) {
+  while (fontSize > TITLE_MIN_FONT_SIZE && titleOverflows(title, isDesktop)) {
     fontSize -= 1;
     title.style.fontSize = `${fontSize}px`;
   }
@@ -49,14 +54,14 @@ function fitMobileTitle() {
   titleFontSize.value = fontSize < baseFontSize ? fontSize : undefined;
 }
 
-const fitMobileTitleDebounced = useDebounceFn(fitMobileTitle, 100);
+const fitTitleDebounced = useDebounceFn(fitTitle, 100);
 
 watch([isVisible, contestName, isDesktopLayout], () => {
-  void nextTick(fitMobileTitle);
+  void nextTick(fitTitle);
 }, { flush: "post" });
 
 useResizeObserver(titleEl, () => {
-  fitMobileTitleDebounced();
+  fitTitleDebounced();
 });
 
 const logo = computed(() => {
