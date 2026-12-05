@@ -45,6 +45,9 @@ submission:
   test_results: Test results
   tests_passed: "{passed}/{total} passed"
   judgement: "Judgement {index}"
+  time_limit: "Time limit {time}s"
+  memory_limit: "Memory limit {memory}MB"
+  max_run_time: "Max time {time}"
 
 submission_statistics:
   all_submissions: All Submissions
