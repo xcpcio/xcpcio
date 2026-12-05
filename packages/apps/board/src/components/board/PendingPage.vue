@@ -124,10 +124,11 @@ const filteredTeamIds = computed(() => {
       mb-6
     >
       <!-- Filters on the left -->
-      <div class="pending-filters" flex="~ wrap gap-3 items-center" flex-1 min-w-0 max-lg:basis-full max-lg:flex-nowrap>
+      <div class="pending-filters" flex="~ wrap gap-3 items-center" flex-1 min-w-0 max-lg:basis-full max-lg:flex-nowrap max-lg:gap-2>
         <div
           v-if="groupOptions.length > 0"
-          w-48 max-lg:w-20 max-lg:flex-none
+          class="max-lg:flex-[0.87]"
+          w-48 max-lg:min-w-0 max-lg:w-auto
         >
           <TheMultiSelect
             :options="groupOptions"
