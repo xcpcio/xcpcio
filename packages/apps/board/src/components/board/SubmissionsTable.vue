@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Rank, SelectOptionItem, Submissions } from "@xcpcio/core";
+import type { Rank, SelectOptionItem, SubmissionRun, Submissions } from "@xcpcio/core";
 import type { Lang, SubmissionReaction, SubmissionStatus } from "@xcpcio/types";
 
 import { Pagination } from "@board/composables/pagination";
 import { Submission } from "@xcpcio/core";
-import { SubmissionStatusToString } from "@xcpcio/types";
+import { SubmissionStatusToSimpleString, SubmissionStatusToString } from "@xcpcio/types";
 
 import "@board/styles/submission-status-filter.css";
 
@@ -205,6 +205,181 @@ const currentSubmissions = computed(() => {
 });
 
 const notShowing = ref(false);
+
+const columnCount = computed(() => {
+  let count = 4; // problem, team, status, submit time
+
+  if (rank.value.contest.options.enableOrganization) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionHasTimeField) {
+    count++;
+  }
+
+  if (notShowing.value) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionHasLanguageField) {
+    count++;
+  }
+
+  if (rank.value.contest.options.submissionEnableActionField) {
+    count++;
+  }
+
+  return count;
+});
+
+interface JudgementGroup {
+  id: string;
+  runs: SubmissionRun[];
+}
+
+const expandedSubmissionIds = ref<Set<string>>(new Set());
+const selectedJudgementIndexes = ref<Record<string, number>>({});
+
+function getRuns(s: Submission) {
+  return s.runs ?? [];
+}
+
+function getJudgementGroups(s: Submission): JudgementGroup[] {
+  const groups: JudgementGroup[] = [];
+  const groupMap = new Map<string, JudgementGroup>();
+
+  for (const run of getRuns(s)) {
+    const id = run.judgementId ?? "";
+    let group = groupMap.get(id);
+
+    if (!group) {
+      group = { id, runs: [] };
+      groupMap.set(id, group);
+      groups.push(group);
+    }
+
+    group.runs.push(run);
+  }
+
+  for (const group of groups) {
+    group.runs.sort((lhs, rhs) => lhs.ordinal - rhs.ordinal);
+  }
+
+  return groups;
+}
+
+function getLatestJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+  let latestIndex = groups.length - 1;
+  let latestJudgementId = Number.NaN;
+
+  for (let i = 0; i < groups.length; i++) {
+    const judgementId = Number(groups[i].id);
+
+    if (!Number.isNaN(judgementId) && (Number.isNaN(latestJudgementId) || judgementId > latestJudgementId)) {
+      latestIndex = i;
+      latestJudgementId = judgementId;
+    }
+  }
+
+  return latestIndex;
+}
+
+function isCurrentJudgement(group: JudgementGroup) {
+  return group.runs.some(run => run.current === true);
+}
+
+function isExplicitlyNotCurrentJudgement(group: JudgementGroup) {
+  return group.runs.every(run => run.current === false);
+}
+
+function getDefaultJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+
+  // `current` is a judgement-level flag carried on each run (DOMjudge's `valid`).
+  const currentIndex = groups.findIndex(isCurrentJudgement);
+  if (currentIndex >= 0) {
+    return currentIndex;
+  }
+
+  // In the CCS API, `current` defaults to true when absent. If the data marks some
+  // judgements as non-current, the unmarked one is the current judgement.
+  const hasCurrentFlag = groups.some(group => group.runs.some(run => run.current !== undefined));
+  if (hasCurrentFlag) {
+    const unmarkedIndex = groups.findIndex(group => !isExplicitlyNotCurrentJudgement(group));
+    if (unmarkedIndex >= 0) {
+      return unmarkedIndex;
+    }
+  }
+
+  // Fall back to the latest judgement for data without the flag.
+  return getLatestJudgementIndex(s);
+}
+
+function getSelectedJudgementIndex(s: Submission) {
+  const groups = getJudgementGroups(s);
+  const index = selectedJudgementIndexes.value[s.id];
+
+  if (index !== undefined && index >= 0 && index < groups.length) {
+    return index;
+  }
+
+  return getDefaultJudgementIndex(s);
+}
+
+function selectJudgement(s: Submission, index: number) {
+  selectedJudgementIndexes.value = {
+    ...selectedJudgementIndexes.value,
+    [s.id]: index,
+  };
+}
+
+function getSelectedRuns(s: Submission) {
+  const groups = getJudgementGroups(s);
+  return groups[getSelectedJudgementIndex(s)]?.runs ?? [];
+}
+
+function hasRuns(s: Submission) {
+  return getRuns(s).length > 0;
+}
+
+function isRunsExpanded(s: Submission) {
+  return expandedSubmissionIds.value.has(s.id);
+}
+
+function toggleRuns(s: Submission) {
+  if (!hasRuns(s)) {
+    return;
+  }
+
+  const next = new Set(expandedSubmissionIds.value);
+
+  if (next.has(s.id)) {
+    next.delete(s.id);
+  } else {
+    next.add(s.id);
+  }
+
+  expandedSubmissionIds.value = next;
+}
+
+function getPassedRunCount(s: Submission) {
+  return getSelectedRuns(s).filter(run => run.isAccepted()).length;
+}
+
+function getTestCount(s: Submission) {
+  return rank.value.contest.problemsMap.get(s.problemId)?.testDataCount ?? getSelectedRuns(s).length;
+}
+
+function getRunTooltip(run: SubmissionRun) {
+  let tooltip = `#${run.ordinal} · ${SubmissionStatusToString[run.status]}`;
+
+  if (run.runTime !== undefined) {
+    tooltip += ` · ${run.runTime} s`;
+  }
+
+  return tooltip;
+}
 
 function getProblemLabelColorClass(s: Submission) {
   const defaultClass = "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300";
@@ -475,12 +650,17 @@ function closeRealtimeStreamModal() {
 
                   <td
                     scope="row"
-                    :class="[s.status.toString()]"
+                    :class="[s.status.toString(), hasRuns(s) ? 'cursor-pointer select-none' : '']"
                     whitespace-nowrap px-4 py-2
-                    flex items-center
+                    flex items-center gap-1
                     font-bold
+                    @click="toggleRuns(s)"
                   >
                     {{ SubmissionStatusToString[s.status] }}
+                    <span
+                      v-if="hasRuns(s)"
+                      :class="isRunsExpanded(s) ? 'i-material-symbols-keyboard-arrow-up' : 'i-material-symbols-keyboard-arrow-down'"
+                    />
                   </td>
 
                   <td
@@ -564,6 +744,65 @@ function closeRealtimeStreamModal() {
                         </a>
                         <template #popper>
                           View on Source Platform
+                        </template>
+                      </Tooltip>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr
+                  v-if="isRunsExpanded(s)"
+                  class="border-b bg-gray-50 dark:border-gray-600 dark:bg-gray-800"
+                >
+                  <td
+                    :colspan="columnCount"
+                    class="px-4 py-2"
+                  >
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold text-gray-500 dark:text-gray-400">
+                        {{ t("submission.test_results") }}
+                      </span>
+
+                      <div
+                        v-if="getJudgementGroups(s).length > 1"
+                        class="flex flex-wrap items-center gap-1"
+                      >
+                        <button
+                          v-for="(group, index) in getJudgementGroups(s)"
+                          :key="group.id || index"
+                          type="button"
+                          class="rounded border px-1.5 py-0.5 text-xs"
+                          :class="index === getSelectedJudgementIndex(s)
+                            ? 'border-primary-500 bg-primary-50 font-bold text-primary-700 dark:border-primary-400 dark:bg-primary-900 dark:text-primary-300'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700'"
+                          @click="selectJudgement(s, index)"
+                        >
+                          {{ t("submission.judgement", { index: index + 1 }) }}
+                        </button>
+                      </div>
+
+                      <span class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ t("submission.tests_passed", { passed: getPassedRunCount(s), total: getTestCount(s) }) }}
+                      </span>
+
+                      <Tooltip
+                        v-for="(run, index) in getSelectedRuns(s)"
+                        :key="`${run.judgementId ?? ''}-${run.ordinal}-${index}`"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5 text-xs dark:border-gray-600"
+                        >
+                          <span class="text-gray-400">#{{ run.ordinal }}</span>
+                          <span
+                            class="font-bold"
+                            :class="[run.status.toString()]"
+                          >
+                            {{ SubmissionStatusToSimpleString[run.status] }}
+                          </span>
+                        </span>
+
+                        <template #popper>
+                          {{ getRunTooltip(run) }}
                         </template>
                       </Tooltip>
                     </div>

@@ -33,10 +33,18 @@ index:
   sections: Sections
   contest_count: "{count} contests"
 
+problem:
+  test_cases: "Test cases: {count}"
+
 problem_statistics:
   accepted_teams: Accepted Teams
   acceptance_rate: Acceptance Rate
   first_solve: First Solve
+
+submission:
+  test_results: Test results
+  tests_passed: "{passed}/{total} passed"
+  judgement: "Judgement {index}"
 
 submission_statistics:
   all_submissions: All Submissions

@@ -75,6 +75,8 @@ export class Problem {
   timeLimit?: string;
   memoryLimit?: string;
 
+  testDataCount?: number;
+
   balloonColor: BalloonColor;
 
   statistics: ProblemStatistics;
@@ -106,6 +108,7 @@ export function createProblem(problemJSON: IProblem): Problem {
 
   p.timeLimit = problemJSON.time_limit;
   p.memoryLimit = problemJSON.memory_limit;
+  p.testDataCount = problemJSON.test_data_count;
 
   if (problemJSON.balloon_color) {
     p.balloonColor = _.cloneDeep(problemJSON.balloon_color);

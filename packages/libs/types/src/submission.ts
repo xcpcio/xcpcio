@@ -4,6 +4,16 @@ export interface SubmissionReaction {
   url: string;
 }
 
+export interface SubmissionRun {
+  judgement_id?: string;
+  ordinal: number;
+  status?: SubmissionStatus | string | null;
+  run_time?: number;
+  // Judgement-level flag: whether the judgement this run belongs to is the current
+  // one (DOMjudge `valid`). All runs of the same judgement share the same value.
+  current?: boolean;
+}
+
 export interface Submission {
   id?: string;
   submission_id?: string;
@@ -15,6 +25,8 @@ export interface Submission {
 
   time?: number;
   language?: string;
+
+  runs?: SubmissionRun[];
 
   is_ignore?: boolean;
 

@@ -33,10 +33,18 @@ index:
   sections: 分类
   contest_count: "{count} 场比赛"
 
+problem:
+  test_cases: "测试点：{count}"
+
 problem_statistics:
   accepted_teams: 通过队伍
   acceptance_rate: 通过率
   first_solve: 首杀时间
+
+submission:
+  test_results: 测试结果
+  tests_passed: "{passed}/{total} 通过"
+  judgement: "第 {index} 次评测"
 
 submission_statistics:
   all_submissions: 全部提交统计
