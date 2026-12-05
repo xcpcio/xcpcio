@@ -381,6 +381,51 @@ function getRunTooltip(run: SubmissionRun) {
   return tooltip;
 }
 
+function getProblem(s: Submission) {
+  return rank.value.contest.problemsMap.get(s.problemId);
+}
+
+function getProblemDisplayName(s: Submission) {
+  const problem = getProblem(s);
+  if (!problem) {
+    return "";
+  }
+
+  const name = problem.name?.getOrDefault(lang.value);
+  return name ? `${problem.label} · ${name}` : problem.label;
+}
+
+function getProblemLimits(s: Submission) {
+  const problem = getProblem(s);
+  const limits: string[] = [];
+
+  if (problem?.timeLimit) {
+    limits.push(t("submission.time_limit", { time: problem.timeLimit }));
+  }
+
+  if (problem?.memoryLimit) {
+    limits.push(t("submission.memory_limit", { memory: problem.memoryLimit }));
+  }
+
+  return limits;
+}
+
+function formatRunTime(runTime: number) {
+  return `${Math.round(runTime * 1000)} ms`;
+}
+
+function getMaxRunTimeText(s: Submission) {
+  const runTimes = getSelectedRuns(s)
+    .map(run => run.runTime)
+    .filter((runTime): runTime is number => runTime !== undefined);
+
+  if (runTimes.length === 0) {
+    return "";
+  }
+
+  return t("submission.max_run_time", { time: formatRunTime(Math.max(...runTimes)) });
+}
+
 function getProblemLabelColorClass(s: Submission) {
   const defaultClass = "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300";
 
@@ -668,7 +713,7 @@ function closeRealtimeStreamModal() {
                     class="whitespace-nowrap px-4 py-2 text-gray-900 dark:text-white"
                   >
                     <div flex items-center>
-                      {{ `${s.time ?? 0} ms` }}
+                      {{ s.time !== undefined ? `${s.time} ms` : "-" }}
                     </div>
                   </td>
 
@@ -763,6 +808,21 @@ function closeRealtimeStreamModal() {
                         {{ t("submission.test_results") }}
                       </span>
 
+                      <span
+                        v-if="getProblemDisplayName(s)"
+                        class="text-xs font-bold text-gray-700 dark:text-gray-300"
+                      >
+                        {{ getProblemDisplayName(s) }}
+                      </span>
+
+                      <span
+                        v-for="limit in getProblemLimits(s)"
+                        :key="limit"
+                        class="text-xs text-gray-400 dark:text-gray-500"
+                      >
+                        {{ limit }}
+                      </span>
+
                       <div
                         v-if="getJudgementGroups(s).length > 1"
                         class="flex flex-wrap items-center gap-1"
@@ -785,6 +845,15 @@ function closeRealtimeStreamModal() {
                         {{ t("submission.tests_passed", { passed: getPassedRunCount(s), total: getTestCount(s) }) }}
                       </span>
 
+                      <span
+                        v-if="getMaxRunTimeText(s)"
+                        class="text-xs text-gray-500 dark:text-gray-400"
+                      >
+                        {{ getMaxRunTimeText(s) }}
+                      </span>
+                    </div>
+
+                    <div class="mt-1 flex max-h-40 flex-wrap items-center gap-1 overflow-y-auto">
                       <Tooltip
                         v-for="(run, index) in getSelectedRuns(s)"
                         :key="`${run.judgementId ?? ''}-${run.ordinal}-${index}`"
@@ -798,6 +867,12 @@ function closeRealtimeStreamModal() {
                             :class="[run.status.toString()]"
                           >
                             {{ SubmissionStatusToSimpleString[run.status] }}
+                          </span>
+                          <span
+                            v-if="run.runTime !== undefined"
+                            class="text-gray-400 dark:text-gray-500"
+                          >
+                            {{ formatRunTime(run.runTime) }}
                           </span>
                         </span>
 

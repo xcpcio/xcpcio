@@ -45,6 +45,9 @@ submission:
   test_results: 测试结果
   tests_passed: "{passed}/{total} 通过"
   judgement: "第 {index} 次评测"
+  time_limit: "时间限制 {time}s"
+  memory_limit: "内存限制 {memory}MB"
+  max_run_time: "最长用时 {time}"
 
 submission_statistics:
   all_submissions: 全部提交统计
