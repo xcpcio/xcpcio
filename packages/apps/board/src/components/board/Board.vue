@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Item } from "@board/components/board/SecondLevelMenu.vue";
-import type { Contest, Submissions, Teams } from "@xcpcio/core";
+import type { Contest, Submissions, Team, Teams } from "@xcpcio/core";
 import type { Contest as IContest, Submissions as ISubmissions, Teams as ITeams, Lang } from "@xcpcio/types";
 
 import AsyncLoading from "@board/components/common/AsyncLoading.vue";
@@ -193,35 +193,61 @@ watch(rankOptions.value, () => {
   });
 }
 
-const typeMenuList = ref<Array<Item>>([
-  {
-    title: "type_menu.rank",
-    keyword: "rank",
-    isDefault: true,
-  },
-  {
-    title: "type_menu.submissions",
-    keyword: "submissions",
-  },
-  {
-    title: "type_menu.statistics",
-    keyword: "statistics",
-  },
-  {
-    title: "type_menu.utility",
-    keyword: "utility",
-  },
-  {
-    title: "type_menu.filter",
-    keyword: "filter",
-    isModal: true,
-  },
-  {
-    title: "type_menu.options",
-    keyword: "options",
-    isModal: true,
-  },
-]);
+const typeMenuList = computed<Array<Item>>(() => {
+  const items: Array<Item> = [
+    {
+      title: "type_menu.rank",
+      keyword: "rank",
+      isDefault: true,
+    },
+    {
+      title: "type_menu.submissions",
+      keyword: "submissions",
+    },
+    {
+      title: "type_menu.statistics",
+      keyword: "statistics",
+    },
+    {
+      title: "type_menu.utility",
+      keyword: "utility",
+    },
+  ];
+
+  if (rank.value.contest?.seatMap) {
+    items.push({
+      title: "type_menu.seat_map",
+      keyword: "seat_map",
+    });
+  }
+
+  items.push(
+    {
+      title: "type_menu.filter",
+      keyword: "filter",
+      isModal: true,
+    },
+    {
+      title: "type_menu.options",
+      keyword: "options",
+      isModal: true,
+    },
+  );
+
+  return items;
+});
+
+const filteredTeamIds = computed(() => {
+  return new Set((rank.value.teams ?? []).map(team => team.id));
+});
+
+const selectedTeam = ref<Team | null>(null);
+const isHiddenTeamModal = ref(true);
+
+function onSeatClick(team: Team) {
+  selectedTeam.value = team;
+  isHiddenTeamModal.value = false;
+}
 
 const group = computed(() => {
   return rank.value.contest.group;
@@ -681,6 +707,19 @@ onMounted(() => {
               :rank="rank"
             />
           </div>
+
+          <div
+            v-if="currentType === 'seat_map' && rank.contest.seatMap"
+            class="w-full"
+          >
+            <SeatMapView
+              :rank="rank"
+              :seat-map="rank.contest.seatMap!"
+              :filtered-team-ids="filteredTeamIds"
+              :all-teams="rank.originTeams"
+              @seat-click="onSeatClick"
+            />
+          </div>
         </div>
       </div>
 
@@ -691,6 +730,13 @@ onMounted(() => {
           :rank="rank"
         />
       </div>
+
+      <TeamModal
+        v-if="selectedTeam && !isHiddenTeamModal"
+        v-model:is-hidden="isHiddenTeamModal"
+        :rank="rank"
+        :team="selectedTeam"
+      />
 
       <FilterModal
         v-if="!isHiddenFilterModal"

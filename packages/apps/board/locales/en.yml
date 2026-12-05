@@ -63,6 +63,7 @@ type_menu:
   overview: Overview
   submissions: Submissions
   statistics: Statistics
+  seat_map: Seat Map
   streams: Streams
   balloon: Balloon
   resolver: Resolver
