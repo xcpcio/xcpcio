@@ -10,6 +10,10 @@ const props = defineProps<{
   allTeams: Team[];
 }>();
 
+const emit = defineEmits<{
+  seatClick: [team: Team];
+}>();
+
 const { locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 
@@ -135,6 +139,16 @@ function onSeatLeave() {
   hoveredSeat.value = null;
 }
 
+function onSeatClick(seatId: string) {
+  const team = seatToTeam.value.get(seatId);
+  if (!team) {
+    return;
+  }
+
+  hoveredSeat.value = null;
+  emit("seatClick", team);
+}
+
 function seatClass(seatId: string): Record<string, boolean> {
   const team = seatToTeam.value.get(seatId);
   const hasFilter = props.filteredTeamIds.size > 0;
@@ -240,6 +254,7 @@ function getRowLabelStyle() {
               cursor-pointer
               @mouseenter="onSeatEnter(seat.seatId, $event)"
               @mouseleave="onSeatLeave"
+              @click="onSeatClick(seat.seatId)"
             >
               {{ seat.seatId }}
             </div>
