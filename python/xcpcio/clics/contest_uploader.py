@@ -152,6 +152,7 @@ class UploaderConfig:
     ssl_verify: bool = True
     ssl_ca_cert: Optional[Path] = None
     upload_logo: bool = False
+    upload_banner: bool = False
 
     def to_clics_api_config(self) -> ClicsApiConfig:
         return ClicsApiConfig(
@@ -165,7 +166,7 @@ class UploaderConfig:
 
 
 @dataclass
-class OrganizationLogoFile:
+class BoardFile:
     path: str
     content: bytes
     checksum: str
@@ -246,32 +247,37 @@ class ContestUploader:
 
     async def _fetch_contest_data(
         self,
-    ) -> tuple[Dict[str, FileData], list[str], list[str]]:
+    ) -> tuple[Dict[str, FileData], list[str], list[str], list[BoardFile]]:
         api_files = {}
         changed_api_files = []
         unchanged_files = []
+        banner_files: list[BoardFile] = []
 
         contest_data = await self._clics_client.fetch_json(f"contests/{self._config.contest_id}")
         if contest_data:
             filename = "contest.json"
             content = json.dumps(contest_data, ensure_ascii=False)
+            changed = self._cache.has_changed(filename, content)
 
-            if self._cache.has_changed(filename, content):
+            if changed:
                 checksum = self._cache.calculate_checksum(content)
                 api_files[filename] = FileData(content=content, checksum=checksum)
                 changed_api_files.append(filename)
             else:
                 unchanged_files.append(filename)
 
-        return api_files, changed_api_files, unchanged_files
+            if self._config.upload_banner:
+                banner_files = await self._fetch_banner_data(contest_data, refresh_all=changed)
+
+        return api_files, changed_api_files, unchanged_files, banner_files
 
     async def _fetch_endpoint_data(
         self,
         api_files: Dict[str, FileData],
         changed_api_files: list[str],
         unchanged_files: list[str],
-    ) -> list[OrganizationLogoFile]:
-        logo_files: list[OrganizationLogoFile] = []
+    ) -> list[BoardFile]:
+        logo_files: list[BoardFile] = []
 
         for endpoint in self.ENDPOINTS_TO_FETCH:
             data = await self._clics_client.fetch_json(f"contests/{self._config.contest_id}/{endpoint}")
@@ -321,21 +327,64 @@ class ContestUploader:
 
         return logos
 
+    def _collect_contest_banners(self, contest: Dict) -> list[tuple[str, str]]:
+        banners = contest.get("banner") or []
+        if isinstance(banners, dict):
+            banners = [banners]
+        if not isinstance(banners, list):
+            return []
+
+        banners_files: list[tuple[str, str]] = []
+
+        for banner in banners:
+            if not isinstance(banner, dict):
+                continue
+
+            filename = str(banner.get("filename", ""))
+            href = banner.get("href")
+
+            if not href:
+                continue
+            if not self._is_safe_path_segment(filename):
+                logger.warning(f"Skip contest banner with invalid filename. [filename={filename!r}]")
+                continue
+
+            banners_files.append((f"contest/{filename}", href))
+
+        return banners_files
+
     async def _fetch_logo_data(
         self,
         organizations: list[Dict],
         refresh_all: bool,
-    ) -> list[OrganizationLogoFile]:
+    ) -> list[BoardFile]:
         logos = self._collect_organization_logos(organizations)
-        if not logos:
-            logger.debug("No organization logos found")
+        return await self._fetch_files(logos, refresh_all, "organization logo", "organization logos")
+
+    async def _fetch_banner_data(
+        self,
+        contest: Dict,
+        refresh_all: bool,
+    ) -> list[BoardFile]:
+        banners = self._collect_contest_banners(contest)
+        return await self._fetch_files(banners, refresh_all, "contest banner", "contest banners")
+
+    async def _fetch_files(
+        self,
+        files: list[tuple[str, str]],
+        refresh_all: bool,
+        kind: str,
+        kind_plural: str,
+    ) -> list[BoardFile]:
+        if not files:
+            logger.debug(f"No {kind_plural} found")
             return []
 
-        # Logos with cached validators are revalidated with If-None-Match / If-Modified-Since on every poll.
-        # Logos without validators are only downloaded when the organizations data changed or they are unknown,
+        # Files with cached validators are revalidated with If-None-Match / If-Modified-Since on every poll.
+        # Files without validators are only downloaded when the source data changed or they are unknown,
         # otherwise every poll would download all of them again just to compute their checksums.
         requests: list[tuple[str, str, Optional[str], Optional[str]]] = []
-        for key, href in logos:
+        for key, href in files:
             entry = self._cache.get_entry(key)
 
             if entry is None:
@@ -346,7 +395,7 @@ class ContestUploader:
                 requests.append((key, href, None, None))
 
         if not requests:
-            logger.debug(f"Organization logos unchanged ({len(logos)}), skip fetching")
+            logger.debug(f"{kind_plural.capitalize()} unchanged ({len(files)}), skip fetching")
             return []
 
         results = await asyncio.gather(
@@ -357,18 +406,18 @@ class ContestUploader:
             return_exceptions=True,
         )
 
-        changed_files: list[OrganizationLogoFile] = []
+        changed_files: list[BoardFile] = []
         failed_count = 0
         not_modified_count = 0
 
         for (key, href, etag, last_modified), result in zip(requests, results):
             if isinstance(result, BaseException):
-                logger.error(f"Failed to fetch organization logo. [key={key}] [href={href}] [err={result}]")
+                logger.error(f"Failed to fetch {kind}. [key={key}] [href={href}] [err={result}]")
                 failed_count += 1
                 continue
 
             if result is None:
-                logger.warning(f"Failed to fetch organization logo. [key={key}] [href={href}]")
+                logger.warning(f"Failed to fetch {kind}. [key={key}] [href={href}]")
                 failed_count += 1
                 continue
 
@@ -386,7 +435,7 @@ class ContestUploader:
                 continue
 
             changed_files.append(
-                OrganizationLogoFile(
+                BoardFile(
                     path=key,
                     content=result.content,
                     checksum=checksum,
@@ -396,7 +445,7 @@ class ContestUploader:
             )
 
         logger.info(
-            f"Organization logos: {len(logos)} in total, {len(requests)} checked, "
+            f"{kind_plural.capitalize()}: {len(files)} in total, {len(requests)} checked, "
             f"{len(changed_files)} changed, {not_modified_count} not modified, {failed_count} failed"
         )
 
@@ -416,46 +465,52 @@ class ContestUploader:
         self._cache.save()
         return response
 
-    async def _upload_logo_file(self, logo: OrganizationLogoFile) -> bool:
+    async def _upload_board_file(self, board_file: BoardFile) -> bool:
         try:
-            validation = await self._api_client.upload_board_file(logo.path, logo.content, logo.checksum)
+            validation = await self._api_client.upload_board_file(
+                board_file.path, board_file.content, board_file.checksum
+            )
         except Exception as e:
-            logger.error(f"Failed to upload organization logo. [path={logo.path}] [err={e}]")
-            self._cache.remove_checksum(logo.path)
+            logger.error(f"Failed to upload board file. [path={board_file.path}] [err={e}]")
+            self._cache.remove_checksum(board_file.path)
             return False
 
         if not validation.checksum_valid:
-            logger.warning(f"File checksum validation failed for {logo.path}: {validation.message}")
-            self._cache.remove_checksum(logo.path)
+            logger.warning(f"File checksum validation failed for {board_file.path}: {validation.message}")
+            self._cache.remove_checksum(board_file.path)
             return False
 
-        self._cache.update_checksum_value(logo.path, logo.checksum, logo.etag, logo.last_modified)
+        self._cache.update_checksum_value(
+            board_file.path, board_file.checksum, board_file.etag, board_file.last_modified
+        )
         return True
 
-    async def _upload_logo_files(self, logo_files: list[OrganizationLogoFile]):
-        if not logo_files:
+    async def _upload_board_files(self, board_files: list[BoardFile], kind_plural: str):
+        if not board_files:
             return
 
-        logger.info(f"Uploading {len(logo_files)} organization logo(s) to XCPCIO...")
+        logger.info(f"Uploading {len(board_files)} {kind_plural} to XCPCIO...")
 
         semaphore = asyncio.Semaphore(self._config.max_concurrent)
 
-        async def upload(logo: OrganizationLogoFile) -> bool:
+        async def upload(board_file: BoardFile) -> bool:
             async with semaphore:
-                return await self._upload_logo_file(logo)
+                return await self._upload_board_file(board_file)
 
-        results = await asyncio.gather(*(upload(logo) for logo in logo_files), return_exceptions=True)
+        results = await asyncio.gather(*(upload(f) for f in board_files), return_exceptions=True)
         uploaded_count = sum(1 for result in results if result is True)
 
         self._cache.save()
-        logger.info(f"Organization logos uploaded: {uploaded_count}, failed: {len(logo_files) - uploaded_count}")
+        logger.info(
+            f"{kind_plural.capitalize()} uploaded: {uploaded_count}, failed: {len(board_files) - uploaded_count}"
+        )
 
     async def fetch_and_upload(self) -> Optional[Dict]:
         api_files, changed_api_files, unchanged_files = ({}, [], [])
 
         await self._fetch_api_data(api_files, changed_api_files, unchanged_files)
 
-        contest_files, contest_changed, contest_unchanged = await self._fetch_contest_data()
+        contest_files, contest_changed, contest_unchanged, banner_files = await self._fetch_contest_data()
         api_files.update(contest_files)
         changed_api_files.extend(contest_changed)
         unchanged_files.extend(contest_unchanged)
@@ -476,13 +531,19 @@ class ContestUploader:
             response = await self._upload_api_files(api_files, changed_api_files)
 
         if logo_files:
-            await self._upload_logo_files(logo_files)
+            await self._upload_board_files(logo_files, "organization logos")
 
-        if not api_files and not logo_files:
+        if banner_files:
+            await self._upload_board_files(banner_files, "contest banners")
+
+        if not api_files and not logo_files and not banner_files:
             logger.info("No changed files to upload")
             return None
 
-        logger.info(f"All uploads completed! ({len(api_files)} file(s), {len(logo_files)} logo(s))")
+        logger.info(
+            f"All uploads completed! ({len(api_files)} file(s), "
+            f"{len(logo_files)} logo(s), {len(banner_files)} banner(s))"
+        )
         return response.model_dump() if response else None
 
     async def run_loop(self):

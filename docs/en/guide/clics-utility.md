@@ -43,6 +43,7 @@ clics-uploader \
 | `--log-level`        |       | Log level: DEBUG, INFO, WARNING, ERROR (default: INFO)   |
 | `--verbose`          | `-v`  | Enable verbose logging (same as --log-level DEBUG)       |
 | `--upload-logo`      |       | Fetch and upload organization logos (default: disabled)  |
+| `--upload-banner`    |       | Fetch and upload the contest banner (default: disabled)  |
 
 ### How It Works
 
@@ -58,6 +59,9 @@ When `--upload-logo` is enabled, organization logos are fetched from the CLICS A
 `organizations/{organization_id}/{filename}`. Logos are revalidated on every poll with HTTP conditional requests
 (`If-None-Match` / `If-Modified-Since`) and uploaded only when they change. If the CLICS API does not provide
 validators, logos are re-fetched when the organizations data changes.
+
+When `--upload-banner` is enabled, the contest banner is fetched from the CLICS API and uploaded to XCPCIO as
+`contest/{filename}`. Banners are revalidated on every poll with HTTP conditional requests, the same as logos.
 
 ### Advanced Usage
 
