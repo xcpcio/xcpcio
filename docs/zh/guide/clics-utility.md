@@ -43,6 +43,7 @@ clics-uploader \
 | `--log-level`        |      | 日志级别: DEBUG, INFO, WARNING, ERROR (默认: INFO) |
 | `--verbose`          | `-v` | 启用详细日志 (等同于 --log-level DEBUG)            |
 | `--upload-logo`      |      | 获取并上传组织 logo (默认: 关闭)                   |
+| `--upload-banner`    |      | 获取并上传比赛 banner (默认: 关闭)                 |
 
 ### 工作原理
 
@@ -58,6 +59,9 @@ clics-uploader \
 `organizations/{organization_id}/{filename}` 上传到 XCPCIO。每轮会通过 HTTP 条件请求
 （`If-None-Match` / `If-Modified-Since`）校验 logo 是否变化，只有变化时才上传；如果 CLICS API
 不提供校验器，则在组织数据发生变化时重新获取。
+
+启用 `--upload-banner` 后，会从 CLICS API 获取比赛 banner，并按 `contest/{filename}` 上传到 XCPCIO。
+与 logo 一样，每轮会通过 HTTP 条件请求校验 banner 是否变化，只有变化时才上传。
 
 ### 高级用法
 

@@ -49,6 +49,11 @@ def setup_logging(level: str = "INFO"):
     default=False,
     help="Fetch organization logos from CLICS API and upload them to XCPCIO",
 )
+@click.option(
+    "--upload-banner/--no-upload-banner",
+    default=False,
+    help="Fetch the contest banner from CLICS API and upload it to XCPCIO",
+)
 def main(
     base_url: str,
     contest_id: str,
@@ -65,6 +70,7 @@ def main(
     no_verify_ssl: bool,
     ssl_ca_cert: Optional[Path],
     upload_logo: bool,
+    upload_banner: bool,
 ):
     """
     Upload CLICS Contest API data to XCPCIO with polling support.
@@ -97,6 +103,7 @@ def main(
         ssl_verify=not no_verify_ssl,
         ssl_ca_cert=ssl_ca_cert,
         upload_logo=upload_logo,
+        upload_banner=upload_banner,
     )
 
     click.echo(f"Fetching contest '{contest_id}' from {base_url}")
