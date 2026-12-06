@@ -246,9 +246,11 @@ const languageOptions = computed<Options>(() => {
     </div>
 
     <template v-else>
-      <Chart :options="verdictOptions" />
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Chart :options="verdictOptions" />
+        <Chart :options="languageOptions" />
+      </div>
       <Chart :options="timeOptions" />
-      <Chart :options="languageOptions" />
     </template>
   </div>
 </template>
