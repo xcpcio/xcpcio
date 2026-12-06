@@ -10,6 +10,11 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
+const TABS = ["overview", "problems", "submissions", "languages", "teams"] as const;
+type StatisticsTab = (typeof TABS)[number];
+
+const currentTab = ref<StatisticsTab>("overview");
+
 const rank = computed(() => props.rank);
 const allSubmissions = computed(() => rank.value.getSubmissions());
 const durationMinutes = computed(() =>
@@ -78,83 +83,126 @@ const headData = computed(() => {
     class="w-full"
     flex flex-col
   >
-    <section>
+    <div class="flex justify-center px-4 pt-4 sm:pt-6">
       <div
-        class="sm:w-full md:w-[92%]"
-        mx-auto px-4 py-4 lg:px-6 lg:py-6
+        role="tablist"
+        class="flex max-w-full flex-wrap justify-center gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800 sm:inline-flex sm:flex-nowrap"
       >
-        <div
-          grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4 xl:gap-20
-          place-items-center
+        <button
+          v-for="tab in TABS"
+          :key="tab"
+          type="button"
+          role="tab"
+          :aria-selected="currentTab === tab"
+          class="whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors"
+          :class="currentTab === tab
+            ? 'bg-white text-primary-700 shadow dark:bg-gray-700 dark:text-white'
+            : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'"
+          @click="currentTab = tab"
         >
-          <div v-for="h in headData" :key="h.title" class="w-full max-w-[16rem]">
-            <div
-              w-full
-              p-4 sm:p-6 xl:p-8
-              flex flex-col
-              border border-gray-100 dark:border-gray-600
-              text-center test-gray-900
-              bg-white dark:bg-gray-800
-              dark:text-white
-              shadow rounded-md
-            >
-              <h3
-                mb-2 text-xl font-semibold sm:mb-4 sm:text-2xl
+          {{ t(`standings.statistics.tabs.${tab}`) }}
+        </button>
+      </div>
+    </div>
+
+    <template v-if="currentTab === 'overview'">
+      <section>
+        <div
+          class="sm:w-full md:w-[92%]"
+          mx-auto px-4 py-4 lg:px-6 lg:py-6
+        >
+          <div
+            grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4 xl:gap-20
+            place-items-center
+          >
+            <div v-for="h in headData" :key="h.title" class="w-full max-w-[16rem]">
+              <div
+                w-full
+                p-4 sm:p-6 xl:p-8
+                flex flex-col
+                border border-gray-100 dark:border-gray-600
+                text-center test-gray-900
+                bg-white dark:bg-gray-800
+                dark:text-white
+                shadow rounded-md
               >
-                {{ t(h.title) }}
-              </h3>
-              <div class="my-4 flex items-baseline justify-center sm:my-8">
-                <span class="text-4xl font-extrabold sm:text-5xl">{{ h.data }}</span>
+                <h3
+                  mb-2 text-xl font-semibold sm:mb-4 sm:text-2xl
+                >
+                  {{ t(h.title) }}
+                </h3>
+                <div class="my-4 flex items-baseline justify-center sm:my-8">
+                  <span class="text-4xl font-extrabold sm:text-5xl">{{ h.data }}</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <div
-      mt-8 gap-8
-      flex flex-col
-    >
-      <div>
-        <SubmitHeatMap
-          :rank="rank"
-        />
-      </div>
-
-      <div>
-        <div class="mb-8 text-center text-size-lg font-semibold">
-          {{ t("submission_statistics.all_submissions") }}
+      <div
+        mt-4 gap-8
+        flex flex-col
+      >
+        <div>
+          <SubmitHeatMap
+            :rank="rank"
+          />
         </div>
+
+        <div>
+          <Chart
+            :options="getSolvedOverTimeChart(rank, solvedOverTimeChartLabels)"
+          />
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="currentTab === 'problems'">
+      <div
+        mt-8 gap-8
+        flex flex-col
+      >
+        <div>
+          <Chart
+            :options="getProblemChart(rank, problemChartLabels)"
+          />
+        </div>
+
+        <div>
+          <Chart
+            :options="getSubmitChart(rank, submitChartLabels)"
+          />
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="currentTab === 'submissions'">
+      <div mt-8>
         <SubmissionCharts
           :submissions="allSubmissions"
           :duration-minutes="durationMinutes"
+          :sections="['verdict', 'time']"
         />
       </div>
+    </template>
 
-      <div>
-        <Chart
-          :options="getSolvedOverTimeChart(rank, solvedOverTimeChartLabels)"
+    <template v-else-if="currentTab === 'languages'">
+      <div mt-8>
+        <SubmissionCharts
+          :submissions="allSubmissions"
+          :duration-minutes="durationMinutes"
+          :sections="['language', 'language-verdict']"
         />
       </div>
+    </template>
 
-      <div>
-        <Chart
-          :options="getSubmitChart(rank, submitChartLabels)"
-        />
-      </div>
-
-      <div>
-        <Chart
-          :options="getProblemChart(rank, problemChartLabels)"
-        />
-      </div>
-
-      <div>
+    <template v-else>
+      <div mt-8>
         <Chart
           :options="getTeamChart(rank, teamChartLabels)"
         />
       </div>
-    </div>
+    </template>
   </div>
 </template>
