@@ -541,6 +541,84 @@ export function getAttemptsBeforeAcceptedChart(submissions: Submissions, labels:
   };
 }
 
+export interface FirstSolveTimeChartLabels {
+  title: string;
+  problemAxis: string;
+  secondsAxis: string;
+  firstSolve: string;
+}
+
+export function getFirstSolveTimeChart(rank: Rank, labels: FirstSolveTimeChartLabels): Options {
+  const entries = rank.contest.problems
+    .map((problem, index) => {
+      const firstSolve = problem.statistics.firstSolveSubmissions[0];
+      return {
+        index,
+        label: problem.label,
+        seconds: firstSolve ? firstSolve.timestampToSecond : null,
+        timeText: firstSolve ? getTimeDiff(firstSolve.timestampToSecond) : "",
+      };
+    })
+    .sort((a, b) => {
+      if (a.seconds === null && b.seconds === null) {
+        return a.index - b.index;
+      }
+
+      if (a.seconds === null) {
+        return 1;
+      }
+
+      if (b.seconds === null) {
+        return -1;
+      }
+
+      return a.seconds - b.seconds || a.index - b.index;
+    });
+
+  return {
+    chart: {
+      type: "column",
+      backgroundColor: "transparent",
+    },
+    title: {
+      text: labels.title,
+    },
+    xAxis: {
+      categories: entries.map(entry => entry.label),
+      title: {
+        text: labels.problemAxis,
+      },
+    },
+    yAxis: {
+      min: 0,
+      allowDecimals: false,
+      title: {
+        text: labels.secondsAxis,
+      },
+    },
+    tooltip: {
+      headerFormat: "<b>{point.key}</b><br/>",
+      pointFormat: `${labels.firstSolve}: <b>{point.timeText}</b>`,
+    },
+    plotOptions: {
+      column: {
+        color: "#8b5cf6",
+      },
+    },
+    series: [
+      {
+        type: "column",
+        name: labels.firstSolve,
+        data: entries.map(entry => ({ y: entry.seconds, timeText: entry.timeText })),
+        showInLegend: false,
+      },
+    ],
+    credits: {
+      enabled: false,
+    },
+  };
+}
+
 export interface SolvedOverTimeChartLabels {
   title: string;
   timeAxis: string;

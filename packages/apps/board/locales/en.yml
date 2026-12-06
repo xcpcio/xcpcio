@@ -164,6 +164,7 @@ standings:
     dirt: Dirt
     se: SE
     first_solved: First Solved
+    first_solve_time_chart: First Solve Time by Problem
     last_solved: Last Solved
     head_data:
       problems: Problems
@@ -180,6 +181,7 @@ standings:
     solved_problems: Solved Problems
     cumulative_solved: Cumulative Solved Problems
     minutes: Minutes
+    seconds: Seconds
 
   options:
     calculation_of_penalty: Calculation Of Penalty

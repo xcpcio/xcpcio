@@ -74,6 +74,7 @@ declare global {
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
   const getCurrentWatcher: typeof import('vue').getCurrentWatcher
+  const getFirstSolveTimeChart: typeof import('./composables/statistics').getFirstSolveTimeChart
   const getIndexChildDirectories: typeof import('./composables/indexPage').getIndexChildDirectories
   const getIndexSiblingDirectories: typeof import('./composables/indexPage').getIndexSiblingDirectories
   const getInjectedIndexPath: typeof import('./composables/indexPage').getInjectedIndexPath
@@ -428,7 +429,7 @@ declare global {
   export type { AwardKey, StandClassNameOptions, ProblemColorClass } from './composables/standings'
   import('./composables/standings')
   // @ts-ignore
-  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels, AcceptedTimeChartLabels, AttemptsBeforeAcceptedChartLabels, SolvedOverTimeChartLabels } from './composables/statistics'
+  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels, AcceptedTimeChartLabels, AttemptsBeforeAcceptedChartLabels, FirstSolveTimeChartLabels, SolvedOverTimeChartLabels } from './composables/statistics'
   import('./composables/statistics')
   // @ts-ignore
   export type { LastBlockDisplayType, AnimatedSubmissionBlockItem } from './composables/type'
@@ -512,6 +513,7 @@ declare module 'vue' {
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
     readonly getCurrentWatcher: UnwrapRef<typeof import('vue')['getCurrentWatcher']>
+    readonly getFirstSolveTimeChart: UnwrapRef<typeof import('./composables/statistics')['getFirstSolveTimeChart']>
     readonly getIndexChildDirectories: UnwrapRef<typeof import('./composables/indexPage')['getIndexChildDirectories']>
     readonly getIndexSiblingDirectories: UnwrapRef<typeof import('./composables/indexPage')['getIndexSiblingDirectories']>
     readonly getInjectedIndexPath: UnwrapRef<typeof import('./composables/indexPage')['getInjectedIndexPath']>

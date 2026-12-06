@@ -35,6 +35,13 @@ const submitChartLabels = computed(() => ({
   submissionsAxis: t("standings.statistics.head_data.submissions"),
 }));
 
+const firstSolveTimeChartLabels = computed(() => ({
+  title: t("standings.statistics.first_solve_time_chart"),
+  problemAxis: t("standings.statistics.problem"),
+  secondsAxis: t("standings.statistics.seconds"),
+  firstSolve: t("problem_statistics.first_solve"),
+}));
+
 const teamChartLabels = computed(() => ({
   title: t("standings.statistics.team_solved_count"),
   solvedProblemsAxis: t("standings.statistics.solved_problems"),
@@ -170,6 +177,12 @@ const headData = computed(() => {
         <div>
           <Chart
             :options="getSubmitChart(rank, submitChartLabels)"
+          />
+        </div>
+
+        <div>
+          <Chart
+            :options="getFirstSolveTimeChart(rank, firstSolveTimeChartLabels)"
           />
         </div>
       </div>

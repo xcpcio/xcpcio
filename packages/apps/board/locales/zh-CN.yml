@@ -164,6 +164,7 @@ standings:
     dirt: Dirt
     se: SE
     first_solved: First Solved
+    first_solve_time_chart: 各题首杀时间
     last_solved: Last Solved
     head_data:
       problems: 题目数
@@ -180,6 +181,7 @@ standings:
     solved_problems: 过题数
     cumulative_solved: 累计过题数
     minutes: 分钟
+    seconds: 秒
 
   options:
     calculation_of_penalty: 罚时计算方式
