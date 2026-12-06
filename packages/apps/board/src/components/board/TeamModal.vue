@@ -2,7 +2,6 @@
 import type { Rank, Team } from "@xcpcio/core";
 import type { Lang } from "@xcpcio/types";
 
-import SubmissionCharts from "@board/components/board/SubmissionCharts.vue";
 import AsyncLoading from "@board/components/common/AsyncLoading.vue";
 
 const props = defineProps<{
@@ -51,9 +50,6 @@ const currentType = ref(TYPE_OVERVIEW);
 
 const rank = computed(() => props.rank);
 const team = computed(() => props.team);
-const durationMinutes = computed(() =>
-  rank.value.contest.getEndTime().diff(rank.value.contest.getStartTime(), "minute"),
-);
 
 const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
 </script>
@@ -161,18 +157,10 @@ const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
           class="mb-4"
         />
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <SubmissionCharts
-            :submissions="team.submissions"
-            :duration-minutes="durationMinutes"
-            :sections="['verdict']"
-          />
-
-          <TeamPlaceChart
-            :rank="rank"
-            :team="team"
-          />
-        </div>
+        <TeamPlaceChart
+          :rank="rank"
+          :team="team"
+        />
       </div>
 
       <div
