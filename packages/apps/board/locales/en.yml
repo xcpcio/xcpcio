@@ -42,6 +42,7 @@ problem_statistics:
   accepted_teams: Accepted Teams
   acceptance_rate: Acceptance Rate
   first_solve: First Solve
+  accepted_time_distribution: Accepted Submissions over Time
 
 submission:
   test_results: Test results

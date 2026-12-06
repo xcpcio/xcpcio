@@ -3,6 +3,7 @@ import type { Problem, Rank } from "@xcpcio/core";
 
 import SubmissionCharts from "@board/components/board/SubmissionCharts.vue";
 import { getTimeDiff, isAccepted } from "@xcpcio/core";
+import { Chart } from "highcharts-vue";
 
 const props = defineProps<{
   rank: Rank;
@@ -31,6 +32,12 @@ const firstSolveTime = computed(() => {
   const first = statistics.value.firstSolveSubmissions[0];
   return first ? getTimeDiff(first.timestampToMinute) : "—";
 });
+
+const acceptedTimeChartLabels = computed(() => ({
+  title: t("problem_statistics.accepted_time_distribution"),
+  timeAxis: t("submission_statistics.minutes"),
+  submissionsAxis: t("submission_statistics.submissions"),
+}));
 </script>
 
 <template>
@@ -85,6 +92,10 @@ const firstSolveTime = computed(() => {
         </div>
       </div>
     </div>
+
+    <Chart
+      :options="getAcceptedTimeChart(submissions, durationMinutes, acceptedTimeChartLabels)"
+    />
 
     <SubmissionCharts
       :submissions="submissions"

@@ -339,7 +339,10 @@ const languageVerdictOptions = computed<Options>(() => {
     </div>
 
     <template v-else>
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div
+        class="grid grid-cols-1 gap-6"
+        :class="sections.size > 1 ? 'lg:grid-cols-2' : ''"
+      >
         <Chart v-if="sections.has('verdict')" :options="verdictOptions" />
         <Chart v-if="sections.has('language')" :options="languageOptions" />
         <Chart v-if="sections.has('language-verdict')" :options="languageVerdictOptions" />

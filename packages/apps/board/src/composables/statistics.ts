@@ -1,4 +1,4 @@
-import type { Rank, Team } from "@xcpcio/core";
+import type { Rank, Submissions, Team } from "@xcpcio/core";
 import type { Options } from "highcharts";
 import { getTimeDiff, isAccepted } from "@xcpcio/core";
 
@@ -389,6 +389,72 @@ export function getTeamPlaceChart(_rank: Rank, team: Team, labels: TeamPlaceChar
   };
 
   return options;
+}
+
+export interface AcceptedTimeChartLabels {
+  title: string;
+  timeAxis: string;
+  submissionsAxis: string;
+}
+
+export function getAcceptedTimeChart(submissions: Submissions, durationMinutes: number, labels: AcceptedTimeChartLabels): Options {
+  const bucketSize = 10;
+  const bucketCount = Math.max(1, Math.ceil((Number.isFinite(durationMinutes) ? durationMinutes : 0) / bucketSize));
+
+  const counts = Array.from<number>({ length: bucketCount }).fill(0);
+  for (const submission of submissions) {
+    if (!isAccepted(submission.status)) {
+      continue;
+    }
+
+    const index = Math.min(Math.max(Math.floor(submission.timestampToMinute / bucketSize), 0), bucketCount - 1);
+    counts[index]++;
+  }
+
+  const categories = Array.from({ length: bucketCount }, (_, index) => `${index * bucketSize}-${(index + 1) * bucketSize}`);
+
+  return {
+    chart: {
+      type: "column",
+      backgroundColor: "transparent",
+    },
+    title: {
+      text: labels.title,
+    },
+    xAxis: {
+      categories,
+      title: {
+        text: labels.timeAxis,
+      },
+    },
+    yAxis: {
+      min: 0,
+      allowDecimals: false,
+      title: {
+        text: labels.submissionsAxis,
+      },
+    },
+    tooltip: {
+      headerFormat: "",
+      pointFormat: `${labels.timeAxis}: <b>{point.key}</b><br/>${labels.submissionsAxis}: <b>{point.y}</b>`,
+    },
+    plotOptions: {
+      column: {
+        color: "#37da58",
+      },
+    },
+    series: [
+      {
+        type: "column",
+        name: labels.submissionsAxis,
+        data: counts,
+        showInLegend: false,
+      },
+    ],
+    credits: {
+      enabled: false,
+    },
+  };
 }
 
 export interface SolvedOverTimeChartLabels {
