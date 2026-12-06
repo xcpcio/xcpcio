@@ -14,7 +14,13 @@ const rank = computed(() => props.rank);
 
 // Tab state - only show seat map tab if config exists
 const hasSeatMap = computed(() => !!rank.value.contest.seatMap);
-const currentTab = ref<"teams" | "seat-map">("teams");
+const currentTab = useQueryForPendingPageTab();
+
+watch(hasSeatMap, (value) => {
+  if (!value && currentTab.value === "seat-map") {
+    currentTab.value = "teams";
+  }
+}, { immediate: true });
 
 const tabOptions = computed<SegmentedControlOption[]>(() => [
   { value: "teams", label: t("pending_page.teams_tab") },
