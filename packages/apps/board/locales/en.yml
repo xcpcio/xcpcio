@@ -43,6 +43,8 @@ problem_statistics:
   acceptance_rate: Acceptance Rate
   first_solve: First Solve
   accepted_time_distribution: Accepted Submissions over Time
+  wrong_attempts_before_ac: Wrong Attempts Before First Accepted
+  wrong_attempts_axis: Wrong Attempts
 
 submission:
   test_results: Test results

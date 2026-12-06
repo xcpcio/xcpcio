@@ -1,6 +1,6 @@
 import type { Rank, Submissions, Team } from "@xcpcio/core";
 import type { Options } from "highcharts";
-import { getTimeDiff, isAccepted } from "@xcpcio/core";
+import { getTimeDiff, isAccepted, isRejected } from "@xcpcio/core";
 
 function getChartObj(title: string, xText: string, yText: string, cat: any, series: any, colors: any): Options {
   return {
@@ -447,6 +447,90 @@ export function getAcceptedTimeChart(submissions: Submissions, durationMinutes: 
       {
         type: "column",
         name: labels.submissionsAxis,
+        data: counts,
+        showInLegend: false,
+      },
+    ],
+    credits: {
+      enabled: false,
+    },
+  };
+}
+
+export interface AttemptsBeforeAcceptedChartLabels {
+  title: string;
+  attemptsAxis: string;
+  teamsAxis: string;
+}
+
+export function getAttemptsBeforeAcceptedChart(submissions: Submissions, labels: AttemptsBeforeAcceptedChartLabels): Options {
+  const firstAcceptedTimestamps = new Map<string, number>();
+  for (const submission of submissions) {
+    if (!isAccepted(submission.status)) {
+      continue;
+    }
+
+    const previous = firstAcceptedTimestamps.get(submission.teamId);
+    if (previous === undefined || submission.timestamp < previous) {
+      firstAcceptedTimestamps.set(submission.teamId, submission.timestamp);
+    }
+  }
+
+  const attemptsByTeam = new Map<string, number>();
+  for (const submission of submissions) {
+    const acceptedAt = firstAcceptedTimestamps.get(submission.teamId);
+    if (acceptedAt === undefined || !isRejected(submission.status)) {
+      continue;
+    }
+
+    if (submission.timestamp >= acceptedAt) {
+      continue;
+    }
+
+    attemptsByTeam.set(submission.teamId, (attemptsByTeam.get(submission.teamId) ?? 0) + 1);
+  }
+
+  // The last bucket collects teams with four or more wrong attempts.
+  const categories = ["0", "1", "2", "3", "4+"];
+  const counts = Array.from<number>({ length: categories.length }).fill(0);
+  for (const teamId of firstAcceptedTimestamps.keys()) {
+    counts[Math.min(attemptsByTeam.get(teamId) ?? 0, categories.length - 1)]++;
+  }
+
+  return {
+    chart: {
+      type: "column",
+      backgroundColor: "transparent",
+    },
+    title: {
+      text: labels.title,
+    },
+    xAxis: {
+      categories,
+      title: {
+        text: labels.attemptsAxis,
+      },
+    },
+    yAxis: {
+      min: 0,
+      allowDecimals: false,
+      title: {
+        text: labels.teamsAxis,
+      },
+    },
+    tooltip: {
+      headerFormat: "",
+      pointFormat: `${labels.attemptsAxis}: <b>{point.key}</b><br/>${labels.teamsAxis}: <b>{point.y}</b>`,
+    },
+    plotOptions: {
+      column: {
+        color: "#f59e0b",
+      },
+    },
+    series: [
+      {
+        type: "column",
+        name: labels.teamsAxis,
         data: counts,
         showInLegend: false,
       },

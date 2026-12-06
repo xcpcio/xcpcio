@@ -43,6 +43,8 @@ problem_statistics:
   acceptance_rate: 通过率
   first_solve: 首杀时间
   accepted_time_distribution: 通过时间分布
+  wrong_attempts_before_ac: 首次通过前的错误提交分布
+  wrong_attempts_axis: 错误提交数
 
 submission:
   test_results: 测试结果
