@@ -35,6 +35,8 @@ index:
 
 problem:
   test_cases: "测试点：{count}"
+  time_limit: "时间限制 {time}s"
+  memory_limit: "内存限制 {memory}MB"
 
 problem_statistics:
   accepted_teams: 通过队伍
