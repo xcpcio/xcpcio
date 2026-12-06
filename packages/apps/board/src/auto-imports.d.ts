@@ -267,6 +267,7 @@ declare global {
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
   const useIsContestIndexPage: typeof import('./composables/indexPage').useIsContestIndexPage
+  const useIsMobileChart: typeof import('./composables/statistics').useIsMobileChart
   const useKeyModifier: typeof import('@vueuse/core').useKeyModifier
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
   const useLink: typeof import('vue-router/auto').useLink
@@ -702,6 +703,7 @@ declare module 'vue' {
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>
     readonly useIsContestIndexPage: UnwrapRef<typeof import('./composables/indexPage')['useIsContestIndexPage']>
+    readonly useIsMobileChart: UnwrapRef<typeof import('./composables/statistics')['useIsMobileChart']>
     readonly useKeyModifier: UnwrapRef<typeof import('@vueuse/core')['useKeyModifier']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
     readonly useLink: UnwrapRef<typeof import('vue-router/auto')['useLink']>

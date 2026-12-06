@@ -14,6 +14,7 @@ const { t } = useI18n();
 const currentTab = useQueryForStatisticsTab();
 
 const rank = computed(() => props.rank);
+const isMobile = useIsMobileChart();
 const allSubmissions = computed(() => rank.value.getSubmissions());
 const durationMinutes = computed(() =>
   rank.value.contest.getEndTime().diff(rank.value.contest.getStartTime(), "minute"),
@@ -163,13 +164,13 @@ const headData = computed(() => {
       >
         <div>
           <Chart
-            :options="getProblemChart(rank, problemChartLabels)"
+            :options="getProblemChart(rank, problemChartLabels, isMobile)"
           />
         </div>
 
         <div>
           <Chart
-            :options="getSubmitChart(rank, submitChartLabels)"
+            :options="getSubmitChart(rank, submitChartLabels, isMobile)"
           />
         </div>
       </div>
@@ -198,7 +199,7 @@ const headData = computed(() => {
     <template v-else>
       <div mt-8>
         <Chart
-          :options="getTeamChart(rank, teamChartLabels)"
+          :options="getTeamChart(rank, teamChartLabels, isMobile)"
         />
       </div>
     </template>
