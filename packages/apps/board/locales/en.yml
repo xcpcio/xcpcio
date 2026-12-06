@@ -161,6 +161,10 @@ standings:
       teams: Teams
       submissions: Submissions
     submit_heatmap: Submit Heatmap
+    problem_difficulty: Problem Difficulty
+    solved_teams: Solved Teams
+    acceptance_rate: Acceptance Rate
+    problem: Problem
 
   options:
     calculation_of_penalty: Calculation Of Penalty

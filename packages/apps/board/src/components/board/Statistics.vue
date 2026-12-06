@@ -16,6 +16,16 @@ const durationMinutes = computed(() =>
   rank.value.contest.getEndTime().diff(rank.value.contest.getStartTime(), "minute"),
 );
 
+const problemChartLabels = computed(() => ({
+  title: t("standings.statistics.problem_difficulty"),
+  solvedTeams: t("standings.statistics.solved_teams"),
+  submissions: t("standings.statistics.head_data.submissions"),
+  acceptanceRate: t("standings.statistics.acceptance_rate"),
+  problemAxis: t("standings.statistics.problem"),
+  teamsAxis: t("standings.statistics.head_data.teams"),
+  submissionsAxis: t("standings.statistics.head_data.submissions"),
+}));
+
 const headData = computed(() => {
   const res = [];
 
@@ -112,7 +122,7 @@ const headData = computed(() => {
 
       <div>
         <Chart
-          :options="getProblemChart(rank)"
+          :options="getProblemChart(rank, problemChartLabels)"
         />
       </div>
 

@@ -1,6 +1,6 @@
 import type { Rank, Team } from "@xcpcio/core";
 import type { Options } from "highcharts";
-import { getTimeDiff } from "@xcpcio/core";
+import { getTimeDiff, isAccepted } from "@xcpcio/core";
 
 function getChartObj(title: string, xText: string, yText: string, cat: any, series: any, colors: any): Options {
   return {
@@ -69,59 +69,151 @@ function getChartObj(title: string, xText: string, yText: string, cat: any, seri
   } as Options;
 }
 
-export function getProblemChart(rank: Rank) {
-  const problemList: any = [];
+export interface ProblemChartLabels {
+  title: string;
+  solvedTeams: string;
+  submissions: string;
+  acceptanceRate: string;
+  problemAxis: string;
+  teamsAxis: string;
+  submissionsAxis: string;
+}
 
-  rank.contest.problems.forEach((p, ix) => {
-    problemList.push({
-      problem_id: p.label,
-      index: ix,
-      solved: p.statistics.acceptedNum,
-    });
+export function getProblemChart(rank: Rank, labels: ProblemChartLabels): Options {
+  const submissionsByProblem = new Map<string, { total: number; accepted: number }>();
+  for (const submission of rank.getSubmissions()) {
+    let statistics = submissionsByProblem.get(submission.problemId);
+    if (!statistics) {
+      statistics = { total: 0, accepted: 0 };
+      submissionsByProblem.set(submission.problemId, statistics);
+    }
+
+    statistics.total++;
+    if (isAccepted(submission.status)) {
+      statistics.accepted++;
+    }
+  }
+
+  const problemList = rank.contest.problems.map((p, index) => {
+    const statistics = submissionsByProblem.get(p.id);
+    const total = statistics?.total ?? 0;
+
+    return {
+      label: p.label,
+      index,
+      solvedTeams: p.statistics.acceptedNum,
+      submissions: total,
+      acceptanceRate: total > 0 ? ((statistics?.accepted ?? 0) / total) * 100 : 0,
+    };
   });
 
-  problemList.sort((a: any, b: any) => {
-    if (a.solved > b.solved) {
-      return -1;
-    }
+  // Most solved problems first, then keep the label order.
+  problemList.sort((a, b) => b.solvedTeams - a.solvedTeams || a.index - b.index);
 
-    if (a.solved < b.solved) {
-      return 1;
-    }
+  const categories = problemList.map(p => p.label);
+  const solvedTeams = problemList.map(p => p.solvedTeams);
+  const submissions = problemList.map(p => p.submissions);
+  const acceptanceRates = problemList.map(p => p.acceptanceRate);
+  const isMobile = window.innerWidth < 992;
 
-    if (a.index < b.index) {
-      return -1;
-    }
-
-    if (a.index > b.index) {
-      return 1;
-    }
-
-    return 0;
-  });
-
-  const { cat, series, colors } = (() => {
-    const cat: any = [];
-    const data: any = [];
-
-    problemList.forEach((problem: any) => {
-      cat.push(problem.problem_id);
-      data.push(problem.solved);
-    });
-
-    const series = [
-      {
-        name: "队伍数",
-        showInLegend: false,
-        data,
+  return {
+    chart: {
+      type: "column",
+      inverted: isMobile,
+      backgroundColor: "transparent",
+      height: isMobile ? `${Math.max(360, categories.length * 40)}px` : "420px",
+    },
+    title: {
+      text: labels.title,
+    },
+    xAxis: {
+      categories,
+      labels: {
+        style: {
+          fontSize: "12px",
+        },
       },
-    ];
+      title: {
+        text: labels.problemAxis,
+        style: {
+          fontSize: "14px",
+        },
+      },
+    },
+    yAxis: [
+      {
+        min: 0,
+        labels: {
+          style: {
+            fontSize: "12px",
+          },
+        },
+        title: {
+          text: labels.teamsAxis,
+          style: {
+            fontSize: "14px",
+          },
+        },
+      },
+      {
+        min: 0,
+        opposite: true,
+        labels: {
+          style: {
+            fontSize: "12px",
+          },
+        },
+        title: {
+          text: labels.submissionsAxis,
+          style: {
+            fontSize: "14px",
+          },
+        },
+        gridLineWidth: 0,
+      },
+    ],
+    tooltip: {
+      shared: true,
+      formatter(this: any) {
+        const index = this.points?.[0]?.point?.index ?? 0;
 
-    const colors = ["rgb(124, 181, 236)"];
-    return { cat, series, colors };
-  })();
-
-  return getChartObj("题目通过数", "题目编号", "通过数", cat, series, colors);
+        return [
+          `<b>${categories[index]}</b>`,
+          `${labels.solvedTeams}: <b>${solvedTeams[index]}</b>`,
+          `${labels.submissions}: <b>${submissions[index]}</b>`,
+          `${labels.acceptanceRate}: <b>${acceptanceRates[index].toFixed(1)}%</b>`,
+        ].join("<br/>");
+      },
+    },
+    plotOptions: {
+      column: {
+        borderRadius: 3,
+      },
+    },
+    series: [
+      {
+        type: "column",
+        name: labels.solvedTeams,
+        data: solvedTeams,
+        yAxis: 0,
+        color: "rgb(124, 181, 236)",
+      },
+      {
+        type: "line",
+        name: labels.submissions,
+        data: submissions,
+        yAxis: 1,
+        color: "#f59e0b",
+        marker: {
+          enabled: true,
+          radius: 4,
+        },
+      },
+    ],
+    credits: {
+      enabled: false,
+    },
+  };
 }
 
 export function getTeamChart(rank: Rank) {
