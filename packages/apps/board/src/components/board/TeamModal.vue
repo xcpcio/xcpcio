@@ -9,6 +9,7 @@ const props = defineProps<{
 
   rank: Rank;
   team: Team;
+  nested?: boolean;
 }>();
 const emit = defineEmits(["update:isHidden"]);
 
@@ -129,6 +130,7 @@ const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
         <TeamOverview
           :rank="rank"
           :team="team"
+          :enable-org-modal="!nested"
         />
       </div>
 

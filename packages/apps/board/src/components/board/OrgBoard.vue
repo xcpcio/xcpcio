@@ -5,6 +5,7 @@ import type { Lang } from "@xcpcio/types";
 const props = defineProps<{
   rank: Rank;
   organizationId: string;
+  readonly?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -123,6 +124,8 @@ const maxTeamLength = computed(() => {
             :rank="rank"
             :team="team"
             :hide-organization="true"
+            :readonly="readonly"
+            nested
           />
         </template>
       </tbody>

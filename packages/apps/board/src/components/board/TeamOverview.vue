@@ -6,6 +6,7 @@ import { MedalType } from "@xcpcio/core";
 const props = defineProps<{
   rank: Rank;
   team: Team;
+  enableOrgModal?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -109,6 +110,7 @@ const tableRows = computed(() => {
   <TeamRankTable
     :rank="rank"
     :team="team"
+    :enable-org-modal="enableOrgModal"
     class="mb-6"
   />
 

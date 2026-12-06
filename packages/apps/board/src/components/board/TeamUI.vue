@@ -13,6 +13,9 @@ const props = defineProps<{
   isCompactLayout?: boolean;
   readonly?: boolean;
   enableOrgModal?: boolean;
+  // Whether this row is rendered inside a modal. Modals opened from here are
+  // nested, so their rank tables must not open further entity modals.
+  nested?: boolean;
 }>();
 
 const el = ref(null);
@@ -205,6 +208,7 @@ function isRenderByVisible() {
           v-model:is-hidden="hiddenTeamModal"
           :rank="rank"
           :team="team"
+          :nested="nested"
         />
 
         <OrgModal
@@ -212,6 +216,7 @@ function isRenderByVisible() {
           v-model:is-hidden="hiddenOrgModal"
           :rank="rank"
           :organization="team.organization"
+          :nested="nested"
         />
       </div>
     </td>

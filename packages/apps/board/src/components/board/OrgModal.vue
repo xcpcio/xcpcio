@@ -7,6 +7,7 @@ const props = defineProps<{
 
   rank: Rank;
   organization: Organization;
+  nested?: boolean;
 }>();
 const emit = defineEmits(["update:isHidden"]);
 
@@ -102,6 +103,7 @@ const headerTitle = computed(() => {
         mt-8
         :rank="rank"
         :organization-id="organization.id"
+        :readonly="nested"
       />
     </div>
   </Modal>
