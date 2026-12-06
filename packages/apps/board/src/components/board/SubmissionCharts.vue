@@ -69,6 +69,20 @@ const statusColors = computed<Partial<Record<SubmissionStatus, string>>>(() => {
   ) as Partial<Record<SubmissionStatus, string>>;
 });
 
+const LANGUAGE_SLICE_LIMIT = 10;
+
+function getLanguageEntries(submissions: Submissions) {
+  const counts = new Map<string, number>();
+  for (const submission of submissions) {
+    const language = submission.language?.trim();
+    if (language) {
+      counts.set(language, (counts.get(language) ?? 0) + 1);
+    }
+  }
+
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+}
+
 const verdictOptions = computed<Options>(() => {
   const counts = new Map<SubmissionStatus, number>();
   for (const submission of props.submissions) {
@@ -181,19 +195,11 @@ const timeOptions = computed<Options>(() => {
 });
 
 const languageOptions = computed<Options>(() => {
-  const counts = new Map<string, number>();
-  for (const submission of props.submissions) {
-    const language = submission.language?.trim();
-    if (language) {
-      counts.set(language, (counts.get(language) ?? 0) + 1);
-    }
-  }
-
-  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const entries = getLanguageEntries(props.submissions);
 
   // Keep the pie readable by showing the top languages and grouping the rest.
-  const topEntries = entries.slice(0, 10);
-  const otherCount = entries.slice(10).reduce((sum, [, count]) => sum + count, 0);
+  const topEntries = entries.slice(0, LANGUAGE_SLICE_LIMIT);
+  const otherCount = entries.slice(LANGUAGE_SLICE_LIMIT).reduce((sum, [, count]) => sum + count, 0);
 
   const data = topEntries.map(([language, count]) => ({
     name: language,
@@ -237,6 +243,86 @@ const languageOptions = computed<Options>(() => {
     },
   };
 });
+
+const languageVerdictOptions = computed<Options>(() => {
+  const entries = getLanguageEntries(props.submissions);
+  const topEntries = entries.slice(0, LANGUAGE_SLICE_LIMIT);
+  const otherEntries = entries.slice(LANGUAGE_SLICE_LIMIT);
+
+  const byLanguage = new Map<string, Map<SubmissionStatus, number>>();
+  const totals = new Map<SubmissionStatus, number>();
+
+  for (const submission of props.submissions) {
+    const language = submission.language?.trim();
+    if (!language) {
+      continue;
+    }
+
+    let counts = byLanguage.get(language);
+    if (!counts) {
+      counts = new Map();
+      byLanguage.set(language, counts);
+    }
+
+    counts.set(submission.status, (counts.get(submission.status) ?? 0) + 1);
+    totals.set(submission.status, (totals.get(submission.status) ?? 0) + 1);
+  }
+
+  const categories = topEntries.map(([language]) => language);
+  if (otherEntries.length > 0) {
+    categories.push(t("submission_statistics.other_languages"));
+  }
+
+  const series = [...totals.keys()]
+    .sort((a, b) => (totals.get(b) ?? 0) - (totals.get(a) ?? 0))
+    .map((status) => {
+      const data = topEntries.map(([language]) => byLanguage.get(language)?.get(status) ?? 0);
+      if (otherEntries.length > 0) {
+        data.push(otherEntries.reduce(
+          (sum, [language]) => sum + (byLanguage.get(language)?.get(status) ?? 0),
+          0,
+        ));
+      }
+
+      return {
+        name: SubmissionStatusToString[status] ?? status,
+        data,
+        color: statusColors.value[status],
+      };
+    });
+
+  return {
+    chart: {
+      type: "column",
+      backgroundColor: "transparent",
+    },
+    title: {
+      text: t("submission_statistics.language_verdict_title"),
+    },
+    xAxis: {
+      categories,
+    },
+    yAxis: {
+      min: 0,
+      title: {
+        text: t("submission_statistics.submissions"),
+      },
+    },
+    tooltip: {
+      shared: true,
+      pointFormat: "{series.name}: <b>{point.y}</b><br/>",
+    },
+    plotOptions: {
+      column: {
+        stacking: "normal",
+      },
+    },
+    series,
+    credits: {
+      enabled: false,
+    },
+  };
+});
 </script>
 
 <template>
@@ -250,7 +336,10 @@ const languageOptions = computed<Options>(() => {
         <Chart :options="verdictOptions" />
         <Chart :options="languageOptions" />
       </div>
-      <Chart :options="timeOptions" />
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Chart :options="languageVerdictOptions" />
+        <Chart :options="timeOptions" />
+      </div>
     </template>
   </div>
 </template>

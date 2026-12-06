@@ -57,6 +57,7 @@ submission_statistics:
   verdict_title: Verdicts
   over_time_title: Submissions over Time
   language_title: Languages
+  language_verdict_title: Verdicts by Language
   other_languages: Other
   minutes: Minutes
   no_submissions: No submissions yet
