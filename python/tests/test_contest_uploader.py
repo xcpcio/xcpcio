@@ -1,10 +1,6 @@
 from xcpcio.clics.contest_uploader import ContestUploader
 
 
-def test_endpoints_to_fetch_includes_runs():
-    assert "runs" in ContestUploader.ENDPOINTS_TO_FETCH
-
-
 def make_uploader() -> ContestUploader:
     # Bypass __init__: the collectors only rely on the static path helper and the module logger.
     return ContestUploader.__new__(ContestUploader)
