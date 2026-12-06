@@ -85,6 +85,7 @@ declare global {
   const getProblemSign: typeof import('./composables/standings').getProblemSign
   const getRuntimeBaseUrl: typeof import('./composables/runtimeConfig').getRuntimeBaseUrl
   const getRuntimeConfig: typeof import('./composables/runtimeConfig').getRuntimeConfig
+  const getSolvedOverTimeChart: typeof import('./composables/statistics').getSolvedOverTimeChart
   const getStandClassName: typeof import('./composables/standings').getStandClassName
   const getStandingsStatusColor: typeof import('./composables/color').getStandingsStatusColor
   const getStoredRuntimeConfig: typeof import('./composables/runtimeConfig').getStoredRuntimeConfig
@@ -423,7 +424,7 @@ declare global {
   export type { AwardKey, StandClassNameOptions, ProblemColorClass } from './composables/standings'
   import('./composables/standings')
   // @ts-ignore
-  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels } from './composables/statistics'
+  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels, SolvedOverTimeChartLabels } from './composables/statistics'
   import('./composables/statistics')
   // @ts-ignore
   export type { LastBlockDisplayType, AnimatedSubmissionBlockItem } from './composables/type'
@@ -518,6 +519,7 @@ declare module 'vue' {
     readonly getProblemSign: UnwrapRef<typeof import('./composables/standings')['getProblemSign']>
     readonly getRuntimeBaseUrl: UnwrapRef<typeof import('./composables/runtimeConfig')['getRuntimeBaseUrl']>
     readonly getRuntimeConfig: UnwrapRef<typeof import('./composables/runtimeConfig')['getRuntimeConfig']>
+    readonly getSolvedOverTimeChart: UnwrapRef<typeof import('./composables/statistics')['getSolvedOverTimeChart']>
     readonly getStandClassName: UnwrapRef<typeof import('./composables/standings')['getStandClassName']>
     readonly getStandingsStatusColor: UnwrapRef<typeof import('./composables/color')['getStandingsStatusColor']>
     readonly getStoredRuntimeConfig: UnwrapRef<typeof import('./composables/runtimeConfig')['getStoredRuntimeConfig']>

@@ -170,6 +170,8 @@ standings:
     submission_classification: 提交分类
     team_solved_count: 队伍过题数
     solved_problems: 过题数
+    cumulative_solved: 累计过题数
+    minutes: 分钟
 
   options:
     calculation_of_penalty: 罚时计算方式

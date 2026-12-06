@@ -170,6 +170,8 @@ standings:
     submission_classification: Submission Classification
     team_solved_count: Team Solved Counts
     solved_problems: Solved Problems
+    cumulative_solved: Cumulative Solved Problems
+    minutes: Minutes
 
   options:
     calculation_of_penalty: Calculation Of Penalty
