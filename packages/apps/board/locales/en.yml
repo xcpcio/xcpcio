@@ -35,6 +35,8 @@ index:
 
 problem:
   test_cases: "Test cases: {count}"
+  time_limit: "Time limit {time}s"
+  memory_limit: "Memory limit {memory}MB"
 
 problem_statistics:
   accepted_teams: Accepted Teams

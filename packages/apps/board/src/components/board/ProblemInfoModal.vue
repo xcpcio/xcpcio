@@ -49,6 +49,24 @@ const submissions = computed(() => {
   return rank.value.getSubmissions().filter(s => s.problemId === problem.value.id);
 });
 
+const subtitleItems = computed(() => {
+  const items: string[] = [];
+
+  if (problem.value.testDataCount !== undefined) {
+    items.push(t("problem.test_cases", { count: problem.value.testDataCount }));
+  }
+
+  if (problem.value.timeLimit) {
+    items.push(t("problem.time_limit", { time: problem.value.timeLimit }));
+  }
+
+  if (problem.value.memoryLimit) {
+    items.push(t("problem.memory_limit", { memory: problem.value.memoryLimit }));
+  }
+
+  return items;
+});
+
 const TYPE_SUBMISSIONS = "submissions";
 const TYPE_STATISTICS = "statistics";
 const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
@@ -85,10 +103,10 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
               </h3>
 
               <div
-                v-if="problem.testDataCount !== undefined"
+                v-if="subtitleItems.length > 0"
                 class="text-sm text-gray-500 dark:text-gray-400"
               >
-                {{ t("problem.test_cases", { count: problem.testDataCount }) }}
+                {{ subtitleItems.join(" · ") }}
               </div>
             </div>
 
