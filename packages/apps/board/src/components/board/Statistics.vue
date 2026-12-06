@@ -2,6 +2,7 @@
 import type { Rank } from "@xcpcio/core";
 
 import SubmissionCharts from "@board/components/board/SubmissionCharts.vue";
+import { STATISTICS_TABS as TABS, useQueryForStatisticsTab } from "@board/composables/query";
 import { Chart } from "highcharts-vue";
 
 const props = defineProps<{
@@ -10,10 +11,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-const TABS = ["overview", "problems", "submissions", "languages", "teams"] as const;
-type StatisticsTab = (typeof TABS)[number];
-
-const currentTab = ref<StatisticsTab>("overview");
+const currentTab = useQueryForStatisticsTab();
 
 const rank = computed(() => props.rank);
 const allSubmissions = computed(() => rank.value.getSubmissions());

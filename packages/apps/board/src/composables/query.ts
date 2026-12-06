@@ -56,6 +56,22 @@ export function useQueryForComponent() {
   );
 }
 
+export const STATISTICS_TABS = ["overview", "problems", "submissions", "languages", "teams"] as const;
+export type StatisticsTab = (typeof STATISTICS_TABS)[number];
+
+export function useQueryForStatisticsTab() {
+  return useRouteQueryWithoutParam<string, StatisticsTab>(
+    "tab",
+    "overview",
+    {
+      transform: {
+        get: value => (STATISTICS_TABS.includes(value as StatisticsTab) ? (value as StatisticsTab) : "overview"),
+        set: value => value,
+      },
+    },
+  );
+}
+
 export type PendingPageTab = "teams" | "seat-map";
 
 export function useQueryForPendingPageTab() {
