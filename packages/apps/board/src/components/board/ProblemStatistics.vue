@@ -93,13 +93,13 @@ const acceptedTimeChartLabels = computed(() => ({
       </div>
     </div>
 
-    <Chart
-      :options="getAcceptedTimeChart(submissions, durationMinutes, acceptedTimeChartLabels)"
-    />
-
     <SubmissionCharts
       :submissions="submissions"
       :duration-minutes="durationMinutes"
+    />
+
+    <Chart
+      :options="getAcceptedTimeChart(submissions, durationMinutes, acceptedTimeChartLabels)"
     />
   </div>
 </template>
