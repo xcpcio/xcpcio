@@ -57,6 +57,7 @@ submission_statistics:
   verdict_title: 判题结果分布
   over_time_title: 提交时间分布
   language_title: 语言分布
+  other_languages: 其他
   minutes: 分钟
   no_submissions: 暂无提交
 
