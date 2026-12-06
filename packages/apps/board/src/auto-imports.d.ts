@@ -83,6 +83,7 @@ declare global {
   const getProblemColorClass: typeof import('./composables/standings').getProblemColorClass
   const getProblemShow: typeof import('./composables/standings').getProblemShow
   const getProblemSign: typeof import('./composables/standings').getProblemSign
+  const getProblemWrongAttemptsChart: typeof import('./composables/statistics').getProblemWrongAttemptsChart
   const getRuntimeBaseUrl: typeof import('./composables/runtimeConfig').getRuntimeBaseUrl
   const getRuntimeConfig: typeof import('./composables/runtimeConfig').getRuntimeConfig
   const getStandClassName: typeof import('./composables/standings').getStandClassName
@@ -423,7 +424,7 @@ declare global {
   export type { AwardKey, StandClassNameOptions, ProblemColorClass } from './composables/standings'
   import('./composables/standings')
   // @ts-ignore
-  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels } from './composables/statistics'
+  export type { ProblemChartLabels, ProblemWrongAttemptsChartLabels, TeamChartLabels, SubmitChartLabels } from './composables/statistics'
   import('./composables/statistics')
   // @ts-ignore
   export type { LastBlockDisplayType, AnimatedSubmissionBlockItem } from './composables/type'
@@ -516,6 +517,7 @@ declare module 'vue' {
     readonly getProblemColorClass: UnwrapRef<typeof import('./composables/standings')['getProblemColorClass']>
     readonly getProblemShow: UnwrapRef<typeof import('./composables/standings')['getProblemShow']>
     readonly getProblemSign: UnwrapRef<typeof import('./composables/standings')['getProblemSign']>
+    readonly getProblemWrongAttemptsChart: UnwrapRef<typeof import('./composables/statistics')['getProblemWrongAttemptsChart']>
     readonly getRuntimeBaseUrl: UnwrapRef<typeof import('./composables/runtimeConfig')['getRuntimeBaseUrl']>
     readonly getRuntimeConfig: UnwrapRef<typeof import('./composables/runtimeConfig')['getRuntimeConfig']>
     readonly getStandClassName: UnwrapRef<typeof import('./composables/standings')['getStandClassName']>

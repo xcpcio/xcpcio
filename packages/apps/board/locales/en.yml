@@ -168,6 +168,8 @@ standings:
     submission_classification: Submission Classification
     team_solved_count: Team Solved Counts
     solved_problems: Solved Problems
+    wrong_attempts_before_ac: Wrong Attempts Before First AC
+    average_wrong_attempts: Average Wrong Attempts
 
   options:
     calculation_of_penalty: Calculation Of Penalty

@@ -168,6 +168,8 @@ standings:
     submission_classification: 提交分类
     team_solved_count: 队伍过题数
     solved_problems: 过题数
+    wrong_attempts_before_ac: 首次通过前错误数
+    average_wrong_attempts: 平均错误数
 
   options:
     calculation_of_penalty: 罚时计算方式

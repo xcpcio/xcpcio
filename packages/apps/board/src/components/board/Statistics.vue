@@ -38,6 +38,12 @@ const teamChartLabels = computed(() => ({
   teamsAxis: t("standings.statistics.head_data.teams"),
 }));
 
+const wrongAttemptsChartLabels = computed(() => ({
+  title: t("standings.statistics.wrong_attempts_before_ac"),
+  problemAxis: t("standings.statistics.problem"),
+  wrongAttemptsAxis: t("standings.statistics.average_wrong_attempts"),
+}));
+
 const headData = computed(() => {
   const res = [];
 
@@ -135,6 +141,12 @@ const headData = computed(() => {
       <div>
         <Chart
           :options="getProblemChart(rank, problemChartLabels)"
+        />
+      </div>
+
+      <div>
+        <Chart
+          :options="getProblemWrongAttemptsChart(rank, wrongAttemptsChartLabels)"
         />
       </div>
 

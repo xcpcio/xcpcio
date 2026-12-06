@@ -216,6 +216,59 @@ export function getProblemChart(rank: Rank, labels: ProblemChartLabels): Options
   };
 }
 
+export interface ProblemWrongAttemptsChartLabels {
+  title: string;
+  problemAxis: string;
+  wrongAttemptsAxis: string;
+}
+
+export function getProblemWrongAttemptsChart(rank: Rank, labels: ProblemWrongAttemptsChartLabels) {
+  const problemList = rank.contest.problems.map((p, index) => {
+    const accepted = p.statistics.acceptedNum;
+    // The metric is only defined for problems with at least one accepted team.
+    const averageWrongAttempts = accepted > 0
+      ? Math.round(((p.statistics.attemptedNum - accepted) / accepted) * 100) / 100
+      : null;
+
+    return {
+      label: p.label,
+      index,
+      averageWrongAttempts,
+    };
+  });
+
+  // Most wrong attempts first, then keep the label order; unsolved problems go last.
+  problemList.sort((a, b) => {
+    if (a.averageWrongAttempts === null && b.averageWrongAttempts === null) {
+      return a.index - b.index;
+    }
+
+    if (a.averageWrongAttempts === null) {
+      return 1;
+    }
+
+    if (b.averageWrongAttempts === null) {
+      return -1;
+    }
+
+    return b.averageWrongAttempts - a.averageWrongAttempts || a.index - b.index;
+  });
+
+  const cat = problemList.map(p => p.label);
+  const data = problemList.map(p => p.averageWrongAttempts);
+
+  const series = [
+    {
+      name: labels.wrongAttemptsAxis,
+      showInLegend: false,
+      data,
+    },
+  ];
+
+  const colors = ["#f87171"];
+  return getChartObj(labels.title, labels.problemAxis, labels.wrongAttemptsAxis, cat, series, colors);
+}
+
 export interface TeamChartLabels {
   title: string;
   solvedProblemsAxis: string;
