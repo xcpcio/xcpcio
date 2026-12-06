@@ -68,8 +68,8 @@ jobs:
         id: get-version-id
         run: |
           VERSION_ID=$(node -p "require('./package.json').version")
-          echo "::set-output name=version-id::$(echo $VERSION_ID)"
-          echo $VERSION_ID
+          echo "version-id=$VERSION_ID" >> "$GITHUB_OUTPUT"
+          echo "$VERSION_ID"
 
       - name: Install Node dependencies
         run: |
@@ -114,22 +114,41 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            xcpcio/xcpcio
+            ghcr.io/xcpcio/xcpcio
+          tags: |
+            type=raw,value=${{ steps.get-version-id.outputs.version-id }}
+            type=raw,value=latest
+            type=sha,prefix=sha-
+          labels: |
+            org.opencontainers.image.title=xcpcio
+            org.opencontainers.image.description=The ICPC Series Competition Leaderboard Visualization Engine
+            org.opencontainers.image.url=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.documentation=${{ github.server_url }}/${{ github.repository }}#readme
+            org.opencontainers.image.version=${{ steps.get-version-id.outputs.version-id }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created={{date 'YYYY-MM-DDTHH:mm:ss.SSS[Z]'}}
+            org.opencontainers.image.ref.name=${{ github.ref_name }}
+            org.opencontainers.image.authors=Dup4 <hi@dup4.com>
+            org.opencontainers.image.vendor=XCPCIO
+            org.opencontainers.image.licenses=MIT
+
       - name: Build and Push
         uses: docker/build-push-action@v7
-        env:
-          image_name: xcpcio
-          tag: ${{ steps.get-version-id.outputs.version-id }}
         with:
           context: ./
           file: ./docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: |
-            xcpcio/${{ env.image_name }}:latest
-            xcpcio/${{ env.image_name }}:${{ env.tag }}
-            ghcr.io/xcpcio/${{ env.image_name }}:latest
-            ghcr.io/xcpcio/${{ env.image_name }}:${{ env.tag }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
 
       - name: Publish to NPM
         run: |
