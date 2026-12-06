@@ -38,6 +38,12 @@ const teamChartLabels = computed(() => ({
   teamsAxis: t("standings.statistics.head_data.teams"),
 }));
 
+const solvedOverTimeChartLabels = computed(() => ({
+  title: t("standings.statistics.cumulative_solved"),
+  timeAxis: t("standings.statistics.minutes"),
+  solvedAxis: t("standings.statistics.solved_problems"),
+}));
+
 const headData = computed(() => {
   const res = [];
 
@@ -123,6 +129,12 @@ const headData = computed(() => {
         <SubmissionCharts
           :submissions="allSubmissions"
           :duration-minutes="durationMinutes"
+        />
+      </div>
+
+      <div>
+        <Chart
+          :options="getSolvedOverTimeChart(rank, solvedOverTimeChartLabels)"
         />
       </div>
 

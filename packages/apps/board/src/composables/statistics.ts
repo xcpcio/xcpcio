@@ -390,3 +390,105 @@ export function getTeamPlaceChart(_rank: Rank, team: Team, labels: TeamPlaceChar
 
   return options;
 }
+
+export interface SolvedOverTimeChartLabels {
+  title: string;
+  timeAxis: string;
+  solvedAxis: string;
+}
+
+export function getSolvedOverTimeChart(rank: Rank, labels: SolvedOverTimeChartLabels): Options {
+  const solvesByMinute = new Map<number, number>();
+
+  for (const team of rank.teams) {
+    for (const p of team.problemStatistics) {
+      if (!p.isSolved) {
+        continue;
+      }
+
+      const minute = p.solvedTimestampToMinute;
+      solvesByMinute.set(minute, (solvesByMinute.get(minute) ?? 0) + 1);
+    }
+  }
+
+  let solved = solvesByMinute.get(0) ?? 0;
+  const data: { x: number; y: number }[] = [{ x: 0, y: solved }];
+
+  for (const minute of [...solvesByMinute.keys()].sort((a, b) => a - b)) {
+    if (minute === 0) {
+      continue;
+    }
+
+    solved += solvesByMinute.get(minute) ?? 0;
+    data.push({ x: minute, y: solved });
+  }
+
+  const durationMinutes = Math.max(0, rank.contest.getEndTime().diff(rank.contest.getStartTime(), "minute"));
+  if (durationMinutes > data[data.length - 1].x) {
+    data.push({ x: durationMinutes, y: solved });
+  }
+
+  return {
+    chart: {
+      type: "line",
+      backgroundColor: "transparent",
+    },
+    title: {
+      text: labels.title,
+    },
+    xAxis: {
+      min: 0,
+      max: durationMinutes > 0 ? durationMinutes : undefined,
+      title: {
+        text: labels.timeAxis,
+        style: {
+          fontSize: "14px",
+        },
+      },
+      labels: {
+        style: {
+          fontSize: "12px",
+        },
+      },
+    },
+    yAxis: {
+      min: 0,
+      allowDecimals: false,
+      title: {
+        text: labels.solvedAxis,
+        style: {
+          fontSize: "14px",
+        },
+      },
+      labels: {
+        style: {
+          fontSize: "12px",
+        },
+      },
+    },
+    tooltip: {
+      headerFormat: "",
+      pointFormat: `${labels.timeAxis}: <b>{point.x}</b><br/>${labels.solvedAxis}: <b>{point.y}</b>`,
+    },
+    plotOptions: {
+      line: {
+        step: "left",
+        marker: {
+          enabled: false,
+        },
+      },
+    },
+    series: [
+      {
+        type: "line",
+        name: labels.solvedAxis,
+        data,
+        color: "rgb(124, 181, 236)",
+        showInLegend: false,
+      },
+    ],
+    credits: {
+      enabled: false,
+    },
+  };
+}
