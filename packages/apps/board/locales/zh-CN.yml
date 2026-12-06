@@ -42,6 +42,7 @@ problem_statistics:
   accepted_teams: 通过队伍
   acceptance_rate: 通过率
   first_solve: 首杀时间
+  accepted_time_distribution: 通过时间分布
 
 submission:
   test_results: 测试结果
