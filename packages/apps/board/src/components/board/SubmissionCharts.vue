@@ -189,32 +189,47 @@ const languageOptions = computed<Options>(() => {
     }
   }
 
-  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+
+  // Keep the pie readable by showing the top languages and grouping the rest.
+  const topEntries = entries.slice(0, 10);
+  const otherCount = entries.slice(10).reduce((sum, [, count]) => sum + count, 0);
+
+  const data = topEntries.map(([language, count]) => ({
+    name: language,
+    y: count,
+  }));
+
+  if (otherCount > 0) {
+    data.push({
+      name: t("submission_statistics.other_languages"),
+      y: otherCount,
+    });
+  }
 
   return {
     chart: {
-      type: "bar",
+      type: "pie",
       backgroundColor: "transparent",
-      height: Math.max(240, entries.length * 36 + 100),
     },
     title: {
       text: t("submission_statistics.language_title"),
     },
-    xAxis: {
-      categories: entries.map(([language]) => language),
+    tooltip: {
+      pointFormat: "<b>{point.y}</b> ({point.percentage:.1f}%)",
     },
-    yAxis: {
-      min: 0,
-      title: {
-        text: t("submission_statistics.submissions"),
+    plotOptions: {
+      pie: {
+        innerSize: "45%",
+        dataLabels: {
+          format: "{point.name}: {point.y}",
+        },
       },
     },
     series: [
       {
         name: t("submission_statistics.submissions"),
-        data: entries.map(([, count]) => count),
-        color: "#60a5fa",
-        showInLegend: false,
+        data,
       },
     ],
     credits: {
@@ -231,9 +246,11 @@ const languageOptions = computed<Options>(() => {
     </div>
 
     <template v-else>
-      <Chart :options="verdictOptions" />
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Chart :options="verdictOptions" />
+        <Chart :options="languageOptions" />
+      </div>
       <Chart :options="timeOptions" />
-      <Chart :options="languageOptions" />
     </template>
   </div>
 </template>

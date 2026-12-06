@@ -54,9 +54,10 @@ submission:
 submission_statistics:
   all_submissions: All Submissions
   submissions: Submissions
-  verdict_title: Verdict Distribution
+  verdict_title: Verdicts
   over_time_title: Submissions over Time
   language_title: Languages
+  other_languages: Other
   minutes: Minutes
   no_submissions: No submissions yet
 
