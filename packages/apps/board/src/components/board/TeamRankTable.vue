@@ -5,6 +5,7 @@ import type { Lang } from "@xcpcio/types";
 const props = defineProps<{
   rank: Rank;
   team: Team;
+  enableOrgModal?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -128,7 +129,8 @@ const teamNameLength = computed(() => {
           :rank="rank"
           :team="team"
           readonly
-          enable-org-modal
+          :enable-org-modal="enableOrgModal"
+          nested
         />
       </tbody>
     </table>
