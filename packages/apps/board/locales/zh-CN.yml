@@ -165,6 +165,9 @@ standings:
     solved_teams: 通过队伍
     acceptance_rate: 通过率
     problem: 题目
+    submission_classification: 提交分类
+    team_solved_count: 队伍过题数
+    solved_problems: 过题数
 
   options:
     calculation_of_penalty: 罚时计算方式

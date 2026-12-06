@@ -26,6 +26,18 @@ const problemChartLabels = computed(() => ({
   submissionsAxis: t("standings.statistics.head_data.submissions"),
 }));
 
+const submitChartLabels = computed(() => ({
+  title: t("standings.statistics.submission_classification"),
+  problemAxis: t("standings.statistics.problem"),
+  submissionsAxis: t("standings.statistics.head_data.submissions"),
+}));
+
+const teamChartLabels = computed(() => ({
+  title: t("standings.statistics.team_solved_count"),
+  solvedProblemsAxis: t("standings.statistics.solved_problems"),
+  teamsAxis: t("standings.statistics.head_data.teams"),
+}));
+
 const headData = computed(() => {
   const res = [];
 
@@ -116,7 +128,7 @@ const headData = computed(() => {
 
       <div>
         <Chart
-          :options="getSubmitChart(rank)"
+          :options="getSubmitChart(rank, submitChartLabels)"
         />
       </div>
 
@@ -128,7 +140,7 @@ const headData = computed(() => {
 
       <div>
         <Chart
-          :options="getTeamChart(rank)"
+          :options="getTeamChart(rank, teamChartLabels)"
         />
       </div>
     </div>
