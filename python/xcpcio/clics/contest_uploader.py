@@ -185,7 +185,6 @@ class ContestUploader:
         "languages",
         "organizations",
         "problems",
-        "runs",
         "state",
         "submissions",
         "teams",
