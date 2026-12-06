@@ -128,6 +128,7 @@ const teamNameLength = computed(() => {
           :rank="rank"
           :team="team"
           readonly
+          enable-org-modal
         />
       </tbody>
     </table>

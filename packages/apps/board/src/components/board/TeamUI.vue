@@ -12,6 +12,7 @@ const props = defineProps<{
   hideOrganization?: boolean;
   isCompactLayout?: boolean;
   readonly?: boolean;
+  enableOrgModal?: boolean;
 }>();
 
 const el = ref(null);
@@ -27,8 +28,10 @@ function onClickTeamModal() {
 }
 
 const hiddenOrgModal = ref(true);
+const isOrgClickable = computed(() => !props.readonly || !!props.enableOrgModal);
+
 function onClickOrgModal() {
-  if (props.readonly) {
+  if (!isOrgClickable.value) {
     return;
   }
 
@@ -144,7 +147,7 @@ function isRenderByVisible() {
         <div
           flex-1
           line-clamp-2
-          :class="props.readonly ? '' : 'cursor-pointer'"
+          :class="isOrgClickable ? 'cursor-pointer' : ''"
           @click="onClickOrgModal"
         >
           {{ team.organization?.name.getOrDefault(lang) }}
