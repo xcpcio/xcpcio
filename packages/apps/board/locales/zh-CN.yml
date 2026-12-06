@@ -193,6 +193,12 @@ team_statistics:
     wrong_answer: 答案错误
     not_submitted: 未提交
 
+team_place_chart:
+  title: 排名变化趋势图
+  time_axis: 时间（分钟）
+  place_axis: 排名
+  last_solved_problem: 最后通过题目
+
 team_info:
   rank: 排名
   team_id: 队伍 ID
