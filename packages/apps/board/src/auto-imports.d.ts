@@ -423,7 +423,7 @@ declare global {
   export type { AwardKey, StandClassNameOptions, ProblemColorClass } from './composables/standings'
   import('./composables/standings')
   // @ts-ignore
-  export type { ProblemChartLabels } from './composables/statistics'
+  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels } from './composables/statistics'
   import('./composables/statistics')
   // @ts-ignore
   export type { LastBlockDisplayType, AnimatedSubmissionBlockItem } from './composables/type'

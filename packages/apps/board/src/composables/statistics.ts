@@ -52,7 +52,7 @@ function getChartObj(title: string, xText: string, yText: string, cat: any, seri
     tooltip: {
       enabled: true,
       headerFormat: "",
-      pointFormat: "{series.name}：{point.y}",
+      pointFormat: "{series.name}: {point.y}",
     },
     plotOptions: {
       bar: {
@@ -216,7 +216,13 @@ export function getProblemChart(rank: Rank, labels: ProblemChartLabels): Options
   };
 }
 
-export function getTeamChart(rank: Rank) {
+export interface TeamChartLabels {
+  title: string;
+  solvedProblemsAxis: string;
+  teamsAxis: string;
+}
+
+export function getTeamChart(rank: Rank, labels: TeamChartLabels) {
   const num = rank.rankStatistics.teamSolvedNum.map((n, ix) => {
     return {
       index: ix,
@@ -235,7 +241,7 @@ export function getTeamChart(rank: Rank) {
 
     const series = [
       {
-        name: "队伍数",
+        name: labels.teamsAxis,
         showInLegend: false,
         data,
       },
@@ -245,10 +251,16 @@ export function getTeamChart(rank: Rank) {
     return { cat, series, colors };
   })();
 
-  return getChartObj("队伍过题数", "过题数", "队伍数", cat, series, colors);
+  return getChartObj(labels.title, labels.solvedProblemsAxis, labels.teamsAxis, cat, series, colors);
 }
 
-export function getSubmitChart(rank: Rank) {
+export interface SubmitChartLabels {
+  title: string;
+  problemAxis: string;
+  submissionsAxis: string;
+}
+
+export function getSubmitChart(rank: Rank, labels: SubmitChartLabels) {
   const { cat, series, colors } = (() => {
     const cat: any = [];
     const Accepted: any = [];
@@ -284,7 +296,7 @@ export function getSubmitChart(rank: Rank) {
     return { cat, series, colors };
   })();
 
-  return getChartObj("提交分类", "题目编号", "提交数", cat, series, colors);
+  return getChartObj(labels.title, labels.problemAxis, labels.submissionsAxis, cat, series, colors);
 }
 
 export function getTeamPlaceChart(_rank: Rank, team: Team) {
