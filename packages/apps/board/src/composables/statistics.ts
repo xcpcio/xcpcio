@@ -2,11 +2,17 @@ import type { Rank, Submissions, Team } from "@xcpcio/core";
 import type { Options } from "highcharts";
 import { getTimeDiff, isAccepted, isRejected } from "@xcpcio/core";
 
-function getChartObj(title: string, xText: string, yText: string, cat: any, series: any, colors: any): Options {
+export function useIsMobileChart() {
+  const { width } = useWindowSize({ initialWidth: 1280 });
+
+  return computed(() => width.value < 992);
+}
+
+function getChartObj(title: string, xText: string, yText: string, cat: any, series: any, colors: any, isMobile: boolean): Options {
   return {
     colors,
     chart:
-      window.innerWidth < 992
+      isMobile
         ? {
             type: "bar",
             backgroundColor: "transparent",
@@ -79,7 +85,7 @@ export interface ProblemChartLabels {
   submissionsAxis: string;
 }
 
-export function getProblemChart(rank: Rank, labels: ProblemChartLabels): Options {
+export function getProblemChart(rank: Rank, labels: ProblemChartLabels, isMobile: boolean): Options {
   const submissionsByProblem = new Map<string, { total: number; accepted: number }>();
   for (const submission of rank.getSubmissions()) {
     let statistics = submissionsByProblem.get(submission.problemId);
@@ -114,7 +120,6 @@ export function getProblemChart(rank: Rank, labels: ProblemChartLabels): Options
   const solvedTeams = problemList.map(p => p.solvedTeams);
   const submissions = problemList.map(p => p.submissions);
   const acceptanceRates = problemList.map(p => p.acceptanceRate);
-  const isMobile = window.innerWidth < 992;
 
   return {
     chart: {
@@ -222,7 +227,7 @@ export interface TeamChartLabels {
   teamsAxis: string;
 }
 
-export function getTeamChart(rank: Rank, labels: TeamChartLabels) {
+export function getTeamChart(rank: Rank, labels: TeamChartLabels, isMobile: boolean) {
   const num = rank.rankStatistics.teamSolvedNum.map((n, ix) => {
     return {
       index: ix,
@@ -251,7 +256,7 @@ export function getTeamChart(rank: Rank, labels: TeamChartLabels) {
     return { cat, series, colors };
   })();
 
-  return getChartObj(labels.title, labels.solvedProblemsAxis, labels.teamsAxis, cat, series, colors);
+  return getChartObj(labels.title, labels.solvedProblemsAxis, labels.teamsAxis, cat, series, colors, isMobile);
 }
 
 export interface SubmitChartLabels {
@@ -260,7 +265,7 @@ export interface SubmitChartLabels {
   submissionsAxis: string;
 }
 
-export function getSubmitChart(rank: Rank, labels: SubmitChartLabels) {
+export function getSubmitChart(rank: Rank, labels: SubmitChartLabels, isMobile: boolean) {
   const { cat, series, colors } = (() => {
     const cat: any = [];
     const Accepted: any = [];
@@ -296,7 +301,7 @@ export function getSubmitChart(rank: Rank, labels: SubmitChartLabels) {
     return { cat, series, colors };
   })();
 
-  return getChartObj(labels.title, labels.problemAxis, labels.submissionsAxis, cat, series, colors);
+  return getChartObj(labels.title, labels.problemAxis, labels.submissionsAxis, cat, series, colors, isMobile);
 }
 
 export interface TeamPlaceChartLabels {
