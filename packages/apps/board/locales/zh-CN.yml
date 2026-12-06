@@ -52,7 +52,6 @@ submission:
   max_run_time: "最长用时 {time}"
 
 submission_statistics:
-  all_submissions: 全部提交统计
   submissions: 提交数
   verdict_title: 判题结果分布
   over_time_title: 提交时间分布
@@ -150,6 +149,12 @@ standings:
   se: SE
 
   statistics:
+    tabs:
+      overview: 概览
+      problems: 题目
+      submissions: 提交
+      languages: 语言
+      teams: 队伍
     submitted: Submitted
     attempted: Attempted
     accepted: Accepted

@@ -6,10 +6,17 @@ import type { Options } from "highcharts";
 import { SubmissionStatus as Status, SubmissionStatusToString } from "@xcpcio/types";
 import { Chart } from "highcharts-vue";
 
+type SubmissionChartsSection = "verdict" | "language" | "language-verdict" | "time";
+
 const props = defineProps<{
   submissions: Submissions;
   durationMinutes: number;
+  sections?: SubmissionChartsSection[];
 }>();
+
+const ALL_SECTIONS: SubmissionChartsSection[] = ["verdict", "language", "language-verdict", "time"];
+
+const sections = computed(() => new Set<SubmissionChartsSection>(props.sections ?? ALL_SECTIONS));
 
 const { t } = useI18n();
 
@@ -333,12 +340,10 @@ const languageVerdictOptions = computed<Options>(() => {
 
     <template v-else>
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Chart :options="verdictOptions" />
-        <Chart :options="languageOptions" />
-      </div>
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Chart :options="languageVerdictOptions" />
-        <Chart :options="timeOptions" />
+        <Chart v-if="sections.has('verdict')" :options="verdictOptions" />
+        <Chart v-if="sections.has('language')" :options="languageOptions" />
+        <Chart v-if="sections.has('language-verdict')" :options="languageVerdictOptions" />
+        <Chart v-if="sections.has('time')" :options="timeOptions" />
       </div>
     </template>
   </div>

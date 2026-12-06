@@ -52,7 +52,6 @@ submission:
   max_run_time: "Max time {time}"
 
 submission_statistics:
-  all_submissions: All Submissions
   submissions: Submissions
   verdict_title: Verdicts
   over_time_title: Submissions over Time
@@ -150,6 +149,12 @@ standings:
   se: SE
 
   statistics:
+    tabs:
+      overview: Overview
+      problems: Problems
+      submissions: Submissions
+      languages: Languages
+      teams: Teams
     submitted: Submitted
     attempted: Attempted
     accepted: Accepted
