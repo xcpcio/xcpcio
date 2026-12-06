@@ -69,6 +69,7 @@ declare global {
   const formatIndexPathLabel: typeof import('./composables/indexPage').formatIndexPathLabel
   const formatIndexSegment: typeof import('./composables/indexPage').formatIndexSegment
   const getAcceptedTimeChart: typeof import('./composables/statistics').getAcceptedTimeChart
+  const getAttemptsBeforeAcceptedChart: typeof import('./composables/statistics').getAttemptsBeforeAcceptedChart
   const getAwardKey: typeof import('./composables/standings').getAwardKey
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
@@ -427,7 +428,7 @@ declare global {
   export type { AwardKey, StandClassNameOptions, ProblemColorClass } from './composables/standings'
   import('./composables/standings')
   // @ts-ignore
-  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels, AcceptedTimeChartLabels, SolvedOverTimeChartLabels } from './composables/statistics'
+  export type { ProblemChartLabels, TeamChartLabels, SubmitChartLabels, TeamPlaceChartLabels, AcceptedTimeChartLabels, AttemptsBeforeAcceptedChartLabels, SolvedOverTimeChartLabels } from './composables/statistics'
   import('./composables/statistics')
   // @ts-ignore
   export type { LastBlockDisplayType, AnimatedSubmissionBlockItem } from './composables/type'
@@ -506,6 +507,7 @@ declare module 'vue' {
     readonly formatIndexPathLabel: UnwrapRef<typeof import('./composables/indexPage')['formatIndexPathLabel']>
     readonly formatIndexSegment: UnwrapRef<typeof import('./composables/indexPage')['formatIndexSegment']>
     readonly getAcceptedTimeChart: UnwrapRef<typeof import('./composables/statistics')['getAcceptedTimeChart']>
+    readonly getAttemptsBeforeAcceptedChart: UnwrapRef<typeof import('./composables/statistics')['getAttemptsBeforeAcceptedChart']>
     readonly getAwardKey: UnwrapRef<typeof import('./composables/standings')['getAwardKey']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>

@@ -33,6 +33,12 @@ const firstSolveTime = computed(() => {
   return first ? getTimeDiff(first.timestampToMinute) : "—";
 });
 
+const attemptsBeforeAcceptedChartLabels = computed(() => ({
+  title: t("problem_statistics.wrong_attempts_before_ac"),
+  attemptsAxis: t("problem_statistics.wrong_attempts_axis"),
+  teamsAxis: t("standings.statistics.head_data.teams"),
+}));
+
 const acceptedTimeChartLabels = computed(() => ({
   title: t("problem_statistics.accepted_time_distribution"),
   timeAxis: t("submission_statistics.minutes"),
@@ -96,6 +102,10 @@ const acceptedTimeChartLabels = computed(() => ({
     <SubmissionCharts
       :submissions="submissions"
       :duration-minutes="durationMinutes"
+    />
+
+    <Chart
+      :options="getAttemptsBeforeAcceptedChart(submissions, attemptsBeforeAcceptedChartLabels)"
     />
 
     <Chart
