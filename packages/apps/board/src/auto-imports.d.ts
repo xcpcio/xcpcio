@@ -310,6 +310,7 @@ declare global {
   const useQueryForComponent: typeof import('./composables/query').useQueryForComponent
   const useQueryForDataSourceUrl: typeof import('./composables/query').useQueryForDataSourceUrl
   const useQueryForGroup: typeof import('./composables/query').useQueryForGroup
+  const useQueryForPendingPageTab: typeof import('./composables/query').useQueryForPendingPageTab
   const useQueryForProgressRatio: typeof import('./composables/query').useQueryForProgressRatio
   const useQueryForReplayStartTime: typeof import('./composables/query').useQueryForReplayStartTime
   const useQueryForSearch: typeof import('./composables/query').useQueryForSearch
@@ -412,6 +413,9 @@ declare global {
   // @ts-ignore
   export type { Pagination } from './composables/pagination'
   import('./composables/pagination')
+  // @ts-ignore
+  export type { PendingPageTab } from './composables/query'
+  import('./composables/query')
   // @ts-ignore
   export type { StandingsImageTheme, StandingsImageLabels, StandingsImageOptions } from './composables/standings-image'
   import('./composables/standings-image')
@@ -733,6 +737,7 @@ declare module 'vue' {
     readonly useQueryForComponent: UnwrapRef<typeof import('./composables/query')['useQueryForComponent']>
     readonly useQueryForDataSourceUrl: UnwrapRef<typeof import('./composables/query')['useQueryForDataSourceUrl']>
     readonly useQueryForGroup: UnwrapRef<typeof import('./composables/query')['useQueryForGroup']>
+    readonly useQueryForPendingPageTab: UnwrapRef<typeof import('./composables/query')['useQueryForPendingPageTab']>
     readonly useQueryForProgressRatio: UnwrapRef<typeof import('./composables/query')['useQueryForProgressRatio']>
     readonly useQueryForReplayStartTime: UnwrapRef<typeof import('./composables/query')['useQueryForReplayStartTime']>
     readonly useQueryForSearch: UnwrapRef<typeof import('./composables/query')['useQueryForSearch']>

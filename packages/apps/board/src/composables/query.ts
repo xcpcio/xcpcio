@@ -55,3 +55,18 @@ export function useQueryForComponent() {
     { transform: String },
   );
 }
+
+export type PendingPageTab = "teams" | "seat-map";
+
+export function useQueryForPendingPageTab() {
+  return useRouteQueryWithoutParam<string, PendingPageTab>(
+    "tab",
+    "teams",
+    {
+      transform: {
+        get: value => (value === "seat-map" ? "seat-map" : "teams"),
+        set: value => value,
+      },
+    },
+  );
+}
