@@ -181,7 +181,6 @@ standings:
     solved_problems: Solved Problems
     cumulative_solved: Cumulative Solved Problems
     minutes: Minutes
-    seconds: Seconds
 
   options:
     calculation_of_penalty: Calculation Of Penalty

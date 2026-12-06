@@ -181,7 +181,6 @@ standings:
     solved_problems: 过题数
     cumulative_solved: 累计过题数
     minutes: 分钟
-    seconds: 秒
 
   options:
     calculation_of_penalty: 罚时计算方式

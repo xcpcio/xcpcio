@@ -544,72 +544,110 @@ export function getAttemptsBeforeAcceptedChart(submissions: Submissions, labels:
 export interface FirstSolveTimeChartLabels {
   title: string;
   problemAxis: string;
-  secondsAxis: string;
+  minutesAxis: string;
   firstSolve: string;
 }
 
-export function getFirstSolveTimeChart(rank: Rank, labels: FirstSolveTimeChartLabels): Options {
+export function getFirstSolveTimeChart(rank: Rank, durationMinutes: number, labels: FirstSolveTimeChartLabels): Options {
   const entries = rank.contest.problems
     .map((problem, index) => {
       const firstSolve = problem.statistics.firstSolveSubmissions[0];
+
       return {
         index,
         label: problem.label,
-        seconds: firstSolve ? firstSolve.timestampToSecond : null,
+        minutes: firstSolve ? firstSolve.timestampToSecond / 60 : null,
         timeText: firstSolve ? getTimeDiff(firstSolve.timestampToSecond) : "",
       };
     })
     .sort((a, b) => {
-      if (a.seconds === null && b.seconds === null) {
+      if (a.minutes === null && b.minutes === null) {
         return a.index - b.index;
       }
 
-      if (a.seconds === null) {
+      if (a.minutes === null) {
         return 1;
       }
 
-      if (b.seconds === null) {
+      if (b.minutes === null) {
         return -1;
       }
 
-      return a.seconds - b.seconds || a.index - b.index;
+      return a.minutes - b.minutes || a.index - b.index;
     });
+
+  const categories = entries.map(entry => entry.label);
+  // Show the first solve time on the contest timeline, one row per problem.
+  const data = entries.map((entry, row) => (entry.minutes === null
+    ? null
+    : {
+        x: entry.minutes,
+        y: row,
+        label: entry.label,
+        timeText: entry.timeText,
+      }));
+
+  const maxMinutes = Number.isFinite(durationMinutes) && durationMinutes > 0
+    ? durationMinutes
+    : Math.max(1, ...entries.map(entry => entry.minutes ?? 0));
 
   return {
     chart: {
-      type: "column",
+      type: "scatter",
       backgroundColor: "transparent",
+      height: `${Math.max(320, categories.length * 40)}px`,
     },
     title: {
       text: labels.title,
     },
     xAxis: {
-      categories: entries.map(entry => entry.label),
+      min: 0,
+      max: maxMinutes,
+      title: {
+        text: labels.minutesAxis,
+      },
+    },
+    yAxis: {
+      categories,
+      reversed: true,
+      gridLineWidth: 1,
+      gridLineColor: "rgba(148, 163, 184, 0.25)",
       title: {
         text: labels.problemAxis,
       },
     },
-    yAxis: {
-      min: 0,
-      allowDecimals: false,
-      title: {
-        text: labels.secondsAxis,
+    tooltip: {
+      formatter(this: any) {
+        return `<b>${this.point.label}</b><br/>${labels.firstSolve}: <b>${this.point.timeText}</b>`;
       },
     },
-    tooltip: {
-      headerFormat: "<b>{point.key}</b><br/>",
-      pointFormat: `${labels.firstSolve}: <b>{point.timeText}</b>`,
-    },
     plotOptions: {
-      column: {
-        color: "#8b5cf6",
+      scatter: {
+        marker: {
+          radius: 5,
+          symbol: "circle",
+        },
+        dataLabels: {
+          enabled: true,
+          format: "{point.timeText}",
+          align: "left",
+          x: 8,
+          y: 3,
+          crop: false,
+          overflow: "allow",
+          style: {
+            fontSize: "12px",
+            fontWeight: "normal",
+          },
+        },
       },
     },
     series: [
       {
-        type: "column",
+        type: "scatter",
         name: labels.firstSolve,
-        data: entries.map(entry => ({ y: entry.seconds, timeText: entry.timeText })),
+        color: "#8b5cf6",
+        data,
         showInLegend: false,
       },
     ],

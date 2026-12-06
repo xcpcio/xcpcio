@@ -38,7 +38,7 @@ const submitChartLabels = computed(() => ({
 const firstSolveTimeChartLabels = computed(() => ({
   title: t("standings.statistics.first_solve_time_chart"),
   problemAxis: t("standings.statistics.problem"),
-  secondsAxis: t("standings.statistics.seconds"),
+  minutesAxis: t("standings.statistics.minutes"),
   firstSolve: t("problem_statistics.first_solve"),
 }));
 
@@ -182,7 +182,7 @@ const headData = computed(() => {
 
         <div>
           <Chart
-            :options="getFirstSolveTimeChart(rank, firstSolveTimeChartLabels)"
+            :options="getFirstSolveTimeChart(rank, durationMinutes, firstSolveTimeChartLabels)"
           />
         </div>
       </div>
