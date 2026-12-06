@@ -22,6 +22,7 @@ declare global {
   const Pagination: typeof import('./composables/pagination').Pagination
   const RESOLVER_TITLE_SUFFIX: typeof import('./composables/constant').RESOLVER_TITLE_SUFFIX
   const RUNTIME_CONFIG_STORAGE_KEY: typeof import('./composables/runtimeConfig').RUNTIME_CONFIG_STORAGE_KEY
+  const STATISTICS_TABS: typeof import('./composables/query').STATISTICS_TABS
   const SUBMISSION_TITLE_SUFFIX: typeof import('./composables/constant').SUBMISSION_TITLE_SUFFIX
   const XCPCIO_HOME: typeof import('./composables/constant').XCPCIO_HOME
   const addMarks: typeof import('./composables/codemirror').addMarks
@@ -316,6 +317,7 @@ declare global {
   const useQueryForProgressRatio: typeof import('./composables/query').useQueryForProgressRatio
   const useQueryForReplayStartTime: typeof import('./composables/query').useQueryForReplayStartTime
   const useQueryForSearch: typeof import('./composables/query').useQueryForSearch
+  const useQueryForStatisticsTab: typeof import('./composables/query').useQueryForStatisticsTab
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
@@ -416,7 +418,7 @@ declare global {
   export type { Pagination } from './composables/pagination'
   import('./composables/pagination')
   // @ts-ignore
-  export type { PendingPageTab } from './composables/query'
+  export type { StatisticsTab, PendingPageTab } from './composables/query'
   import('./composables/query')
   // @ts-ignore
   export type { StandingsImageTheme, StandingsImageLabels, StandingsImageOptions } from './composables/standings-image'
@@ -457,6 +459,7 @@ declare module 'vue' {
     readonly Pagination: UnwrapRef<typeof import('./composables/pagination')['Pagination']>
     readonly RESOLVER_TITLE_SUFFIX: UnwrapRef<typeof import('./composables/constant')['RESOLVER_TITLE_SUFFIX']>
     readonly RUNTIME_CONFIG_STORAGE_KEY: UnwrapRef<typeof import('./composables/runtimeConfig')['RUNTIME_CONFIG_STORAGE_KEY']>
+    readonly STATISTICS_TABS: UnwrapRef<typeof import('./composables/query')['STATISTICS_TABS']>
     readonly SUBMISSION_TITLE_SUFFIX: UnwrapRef<typeof import('./composables/constant')['SUBMISSION_TITLE_SUFFIX']>
     readonly XCPCIO_HOME: UnwrapRef<typeof import('./composables/constant')['XCPCIO_HOME']>
     readonly addMarks: UnwrapRef<typeof import('./composables/codemirror')['addMarks']>
@@ -748,6 +751,7 @@ declare module 'vue' {
     readonly useQueryForProgressRatio: UnwrapRef<typeof import('./composables/query')['useQueryForProgressRatio']>
     readonly useQueryForReplayStartTime: UnwrapRef<typeof import('./composables/query')['useQueryForReplayStartTime']>
     readonly useQueryForSearch: UnwrapRef<typeof import('./composables/query')['useQueryForSearch']>
+    readonly useQueryForStatisticsTab: UnwrapRef<typeof import('./composables/query')['useQueryForStatisticsTab']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
