@@ -193,6 +193,12 @@ team_statistics:
     wrong_answer: Wrong Answer
     not_submitted: Not submitted
 
+team_place_chart:
+  title: Rank Trend
+  time_axis: Time (min)
+  place_axis: Place
+  last_solved_problem: Last Solved Problem
+
 team_info:
   rank: Rank
   team_id: Team ID

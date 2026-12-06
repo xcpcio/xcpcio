@@ -299,7 +299,14 @@ export function getSubmitChart(rank: Rank, labels: SubmitChartLabels) {
   return getChartObj(labels.title, labels.problemAxis, labels.submissionsAxis, cat, series, colors);
 }
 
-export function getTeamPlaceChart(_rank: Rank, team: Team) {
+export interface TeamPlaceChartLabels {
+  title: string;
+  timeAxis: string;
+  placeAxis: string;
+  lastSolvedProblem: string;
+}
+
+export function getTeamPlaceChart(_rank: Rank, team: Team, labels: TeamPlaceChartLabels) {
   const points = team.placeChartPoints;
 
   const data = points.map((p, index) => {
@@ -312,7 +319,7 @@ export function getTeamPlaceChart(_rank: Rank, team: Team) {
       x: p.timePoint,
       y: p.rank,
       showX: getTimeDiff(p.timePoint * 60),
-      lastSolved: p.lastSolvedProblem?.label ? `Last Solved Problem ${p.lastSolvedProblem?.label}` : "",
+      lastSolved: p.lastSolvedProblem?.label ? `${labels.lastSolvedProblem} ${p.lastSolvedProblem?.label}` : "",
       marker: {
         enabled: solvedProblem,
       },
@@ -325,7 +332,7 @@ export function getTeamPlaceChart(_rank: Rank, team: Team) {
       backgroundColor: "transparent",
     },
     title: {
-      text: "排名变化趋势图",
+      text: labels.title,
     },
     series: [
       {
@@ -348,7 +355,7 @@ export function getTeamPlaceChart(_rank: Rank, team: Team) {
       {
         allowDecimals: false,
         title: {
-          text: "Time(min)",
+          text: labels.timeAxis,
         },
         crosshair: true,
       },
@@ -357,7 +364,7 @@ export function getTeamPlaceChart(_rank: Rank, team: Team) {
       {
         allowDecimals: false,
         title: {
-          text: "Place",
+          text: labels.placeAxis,
         },
         reversed: true,
         gridLineWidth: 1,
@@ -366,7 +373,7 @@ export function getTeamPlaceChart(_rank: Rank, team: Team) {
     tooltip: {
       enabled: true,
       headerFormat: "",
-      pointFormat: "Time: {point.showX} <br/> Place: {point.y} <br/> {point.lastSolved}",
+      pointFormat: `${labels.timeAxis}: {point.showX} <br/> ${labels.placeAxis}: {point.y} <br/> {point.lastSolved}`,
     },
     credits: {
       enabled: false,
