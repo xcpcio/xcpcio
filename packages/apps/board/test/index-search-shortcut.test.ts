@@ -1,8 +1,14 @@
 import ContestIndexView from "@board/components/ContestIndexView.vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import { createMemoryHistory, createRouter } from "vue-router";
+
+// jsdom does not implement scrollIntoView.
+const scrollIntoView = vi.fn();
+beforeAll(() => {
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
 
 const CONTEST_INDEX = {
   icpc: {
@@ -75,11 +81,12 @@ function dispatchKeydown(init: KeyboardEventInit) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  scrollIntoView.mockClear();
   document.body.innerHTML = "";
 });
 
 describe("index search shortcut", () => {
-  it("focuses the search box on ctrl+f", async () => {
+  it("focuses and reveals the search box on ctrl+f", async () => {
     const wrapper = await mountIndexView();
     const input = wrapper.get<HTMLInputElement>("input[aria-label=\"Search\"]");
 
@@ -90,6 +97,7 @@ describe("index search shortcut", () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(input.element);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "smooth" });
 
     wrapper.unmount();
   });

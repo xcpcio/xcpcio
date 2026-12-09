@@ -15,6 +15,9 @@ function clear() {
 
 function focus() {
   inputEl?.focus();
+  // A focused input does not scroll back into view on its own once it is the
+  // active element, so reveal it like a mobile tap would.
+  inputEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 defineExpose({ focus });
