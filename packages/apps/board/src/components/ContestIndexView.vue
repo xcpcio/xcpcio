@@ -16,7 +16,7 @@ import {
   normalizeIndexPath,
 } from "@board/composables/indexPage";
 
-import { useFetch } from "@vueuse/core";
+import { useEventListener, useFetch } from "@vueuse/core";
 import { createContestIndexList } from "@xcpcio/core";
 
 const props = defineProps<{
@@ -50,6 +50,30 @@ function clearSearch() {
   searchText.value = null;
   searchInputRef.value?.focus();
 }
+
+function focusSearchInput(event: KeyboardEvent) {
+  // Ctrl/Cmd+F is the browser's find shortcut. On the index page the search
+  // box filters the contest list, so point the shortcut at it instead.
+  if (event.key.toLowerCase() !== "f" || !(event.ctrlKey || event.metaKey) || event.altKey) {
+    return;
+  }
+
+  // Keep the browser's find bar when the search box is not rendered (loading
+  // or error), and don't pull focus out of an open dialog.
+  const searchInput = searchInputRef.value;
+  if (searchInput === null || document.querySelector("[role=\"dialog\"]")) {
+    return;
+  }
+
+  event.preventDefault();
+  searchInput.focus();
+}
+
+useEventListener(
+  typeof document === "undefined" ? null : document,
+  "keydown",
+  focusSearchInput,
+);
 
 watch(searchText, (value) => {
   if (value?.length === 0) {
