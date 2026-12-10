@@ -22,25 +22,40 @@ beforeAll(() => {
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 });
 
-const i18n = createI18n({
-  legacy: false,
-  locale: "en",
-  messages: {
-    en: {
-      button: { confirm: "Confirm", cancel: "Cancel" },
-      standings: {
-        team: "Team",
-        teams: "Teams",
-        organization: "Organization",
-        organizations: "Organizations",
-      },
-      team_info: { team_id: "Team ID" },
-      type_menu: { filter: "Filter" },
+const messages = {
+  "en": {
+    button: { confirm: "Confirm", cancel: "Cancel" },
+    filter_modal: {
+      team: "Team",
+      organization: "Organization",
     },
+    standings: {
+      team: "Team",
+      teams: "Teams",
+      organization: "Organization",
+      organizations: "Organizations",
+    },
+    team_info: { team_id: "Team ID" },
+    type_menu: { filter: "Filter" },
   },
-});
+  "zh-CN": {
+    button: { confirm: "确认", cancel: "取消" },
+    filter_modal: {
+      team: "队伍",
+      organization: "组织",
+    },
+    standings: {
+      team: "Team",
+      teams: "队伍",
+      organization: "Organization",
+      organizations: "组织",
+    },
+    team_info: { team_id: "队伍 ID" },
+    type_menu: { filter: "筛选" },
+  },
+};
 
-async function mountFilterModal(rankOptions = new RankOptions()) {
+async function mountFilterModal(rankOptions = new RankOptions(), locale = "en") {
   const contest = createContest({
     contest_name: "Test Contest",
     start_time: 1760000000,
@@ -66,7 +81,12 @@ async function mountFilterModal(rankOptions = new RankOptions()) {
 
   const wrapper = mount(FilterModal, {
     props: { isHidden: false, rank, rankOptions },
-    global: { plugins: [router, i18n] },
+    global: {
+      plugins: [
+        router,
+        createI18n({ legacy: false, locale, messages }),
+      ],
+    },
   });
 
   await flushPromises();
@@ -98,6 +118,15 @@ describe("filter modal", () => {
     ]);
     expect(options[0].text).toBe("[Organization] Org A");
     expect(options[2].text).toBe("[Team] 1 · Alpha · Org A");
+
+    wrapper.unmount();
+  });
+
+  it("localizes the combined select placeholder", async () => {
+    const { wrapper } = await mountFilterModal(new RankOptions(), "zh-CN");
+    const select = wrapper.getComponent(TheMultiSelect);
+
+    expect(select.props("placeholder")).toBe("队伍 / 队伍 ID / 组织");
 
     wrapper.unmount();
   });

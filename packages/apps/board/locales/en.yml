@@ -25,6 +25,10 @@ common:
   close: Close
   colon: ":"
 
+filter_modal:
+  team: Team
+  organization: Organization
+
 index:
   start: StartTime
   duration: Duration
