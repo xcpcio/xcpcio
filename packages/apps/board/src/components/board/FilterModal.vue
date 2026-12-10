@@ -44,58 +44,126 @@ const title = computed(() => {
 
 const rank = computed(() => props.rank);
 
-const orgOptions = computed(() => {
-  const res = rank.value.organizations.map((o) => {
+const TEAM_OPTION_PREFIX = "team:";
+const ORGANIZATION_OPTION_PREFIX = "organization:";
+
+const organizationOptions = computed<Array<SelectOptionItem>>(() => {
+  if (!rank.value.contest.options.enableOrganization) {
+    return [];
+  }
+
+  return rank.value.organizations.map((o) => {
     return {
-      value: o.id,
-      text: o.name.getOrDefault(lang.value),
+      value: `${ORGANIZATION_OPTION_PREFIX}${o.id}`,
+      text: `[${t("standings.organization")}] ${o.name.getOrDefault(lang.value)}`,
     };
+  });
+});
+
+const teamOptions = computed<Array<SelectOptionItem>>(() => {
+  return rank.value.originTeams.map((team) => {
+    const teamName = team.name.getOrDefault(lang.value);
+    const orgName = team.organization?.name.getOrDefault(lang.value) ?? team.organizationName;
+    const details = [team.id, teamName, orgName].filter(Boolean).join(" · ");
+
+    return {
+      value: `${TEAM_OPTION_PREFIX}${team.id}`,
+      text: `[${t("standings.team")}] ${details}`,
+    };
+  });
+});
+
+const allOptions = computed(() => [
+  ...organizationOptions.value,
+  ...teamOptions.value,
+]);
+
+const filterPlaceholder = computed(() => {
+  const parts = [t("standings.team"), t("team_info.team_id")];
+
+  if (rank.value.contest.options.enableOrganization) {
+    parts.push(t("standings.organization"));
+  }
+
+  return parts.join(" / ");
+});
+
+function buildInitialSelectedItems(): Array<SelectOptionItem> {
+  const res: Array<SelectOptionItem> = [];
+  const selectedValues = new Set<string>();
+  const optionByValue = new Map(allOptions.value.map(option => [option.value, option]));
+
+  function add(value: string, fallbackText: string) {
+    if (selectedValues.has(value)) {
+      return;
+    }
+
+    selectedValues.add(value);
+    res.push(optionByValue.get(value) ?? { value, text: fallbackText });
+  }
+
+  props.rankOptions.filterOrganizations.forEach((item) => {
+    add(`${ORGANIZATION_OPTION_PREFIX}${item.value}`, item.text);
+  });
+
+  // Team and Team ID were separate filters before they were merged; keep
+  // selections made under both of them.
+  [...props.rankOptions.filterTeams, ...props.rankOptions.filterTeamIds].forEach((item) => {
+    add(`${TEAM_OPTION_PREFIX}${item.value}`, item.text);
   });
 
   return res;
-});
-
-const orgSelectedItems = ref<Array<SelectOptionItem>>(rankOptions.value.filterOrganizations);
-function orgOnSelect(selectedItems: Array<SelectOptionItem>, _lastSelectItem: SelectOptionItem) {
-  orgSelectedItems.value = selectedItems;
-  rankOptions.value.setFilterOrganizations(selectedItems);
 }
 
-const teamsOptions = computed(() => {
-  const res = rank.value.originTeams.map((t) => {
-    const teamName = t.name.getOrDefault(lang.value);
-    const orgName = t.organization?.name.getOrDefault(lang.value);
-    return {
-      value: t.id,
-      text: orgName ? `${teamName} - ${orgName}` : teamName,
-    };
-  });
+const selectedItems = ref<Array<SelectOptionItem>>(buildInitialSelectedItems());
 
-  return res;
-});
+function splitSelectedItems(items: Array<SelectOptionItem>) {
+  const organizations: Array<SelectOptionItem> = [];
+  const teams: Array<SelectOptionItem> = [];
 
-const teamsSelectedItems = ref<Array<SelectOptionItem>>(rankOptions.value.filterTeams);
-function teamsOnSelect(selectedItems: Array<SelectOptionItem>, _lastSelectItem: SelectOptionItem) {
-  teamsSelectedItems.value = selectedItems;
-  rankOptions.value.setFilterTeams(selectedItems);
+  for (const item of items) {
+    if (item.value.startsWith(ORGANIZATION_OPTION_PREFIX)) {
+      organizations.push({
+        value: item.value.slice(ORGANIZATION_OPTION_PREFIX.length),
+        text: item.text,
+      });
+    } else if (item.value.startsWith(TEAM_OPTION_PREFIX)) {
+      teams.push({
+        value: item.value.slice(TEAM_OPTION_PREFIX.length),
+        text: item.text,
+      });
+    }
+  }
+
+  return { organizations, teams };
 }
 
-const teamIdsOptions = computed(() => {
-  const res = rank.value.originTeams.map((t) => {
-    const teamName = t.name.getOrDefault(lang.value);
-    return {
-      value: t.id,
-      text: `${t.id} - ${teamName}`,
-    };
-  });
+function applySelectedItems(items: Array<SelectOptionItem>) {
+  selectedItems.value = items;
 
-  return res;
+  const { organizations, teams } = splitSelectedItems(items);
+  rankOptions.value.setFilterOrganizations(organizations);
+  rankOptions.value.setFilterTeams(teams);
+  // Team ID selections are folded into filterTeams now.
+  rankOptions.value.setFilterTeamIds([]);
+}
+
+const selectedGroups = computed(() => {
+  const teams = selectedItems.value.filter(item => item.value.startsWith(TEAM_OPTION_PREFIX));
+  const organizations = selectedItems.value.filter(item => item.value.startsWith(ORGANIZATION_OPTION_PREFIX));
+
+  return [
+    { title: t("standings.teams"), items: teams },
+    { title: t("standings.organizations"), items: organizations },
+  ].filter(group => group.items.length > 0);
 });
 
-const teamIdsSelectedItems = ref<Array<SelectOptionItem>>(rankOptions.value.filterTeamIds);
-function teamIdsOnSelect(selectedItems: Array<SelectOptionItem>, _lastSelectItem: SelectOptionItem) {
-  teamIdsSelectedItems.value = selectedItems;
-  rankOptions.value.setFilterTeamIds(selectedItems);
+function getItemText(item: SelectOptionItem) {
+  return item.text.replace(/^\[[^\]]*\]\s*/, "");
+}
+
+function removeSelectedItem(item: SelectOptionItem) {
+  applySelectedItems(selectedItems.value.filter(selected => selected.value !== item.value));
 }
 
 async function onCancel() {
@@ -109,15 +177,19 @@ const localStorageKeyForFilterTeams = getLocalStorageKeyForFilterTeams();
 const localStorageKeyForFilterTeamIds = getLocalStorageKeyForFilterTeamIds();
 
 function persistFilters() {
+  const { organizations, teams } = splitSelectedItems(selectedItems.value);
+
   // can't use useStorage, maybe it's a bug
-  localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(orgSelectedItems.value));
-  localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teamsSelectedItems.value));
-  localStorage.setItem(localStorageKeyForFilterTeamIds, JSON.stringify(teamIdsSelectedItems.value));
+  localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(organizations));
+  localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teams));
+  // The Team ID filter was merged into the team list.
+  localStorage.removeItem(localStorageKeyForFilterTeamIds);
 }
 
 async function onBeforeClose(reason: ModalCloseReason) {
   if (reason === "outside") {
     // Click outside: confirm and save changes
+    applySelectedItems(selectedItems.value);
     persistFilters();
   } else {
     // Esc key or X button: cancel and restore previous state
@@ -127,6 +199,7 @@ async function onBeforeClose(reason: ModalCloseReason) {
 }
 
 function confirmAndClose() {
+  applySelectedItems(selectedItems.value);
   persistFilters();
   isHidden.value = true;
 }
@@ -147,73 +220,52 @@ defineExpose({ confirmAndClose });
   >
     <div
       w-full
-      font-bold font-mono text-base
+      font-sans text-base
       flex flex-col gap-4
       items-center justify-center
     >
       <div
         flex flex-col w-full
+        gap-3
       >
+        <TheMultiSelect
+          hide-selected-options
+          :placeholder="filterPlaceholder"
+          :options="allOptions"
+          :selected-options="selectedItems"
+          @select="applySelectedItems"
+        />
+
         <div
-          grid grid-cols-6 gap-y-4
+          v-for="group in selectedGroups"
+          :key="group.title"
+          flex flex-col gap-2
         >
-          <div
-            text-sm
-            flex items-center
-          >
-            Team:
+          <div text-sm op60 font-normal>
+            {{ group.title }}
           </div>
 
-          <div
-            flex items-center
-            w-full
-            col-span-6
-          >
-            <TheMultiSelect
-              :options="teamsOptions"
-              :selected-options="teamsSelectedItems"
-              @select="teamsOnSelect"
-            />
-          </div>
+          <div flex flex-wrap gap-2>
+            <span
+              v-for="item in group.items"
+              :key="item.value"
+              inline-flex items-center gap-1
+              border="~ gray-300 dark:gray-500"
+              px-2 py-0.5
+              rounded
+              text-xs font-normal
+            >
+              <span class="max-w-[32rem] truncate">{{ getItemText(item) }}</span>
 
-          <div
-            text-sm
-            flex items-center
-          >
-            Team ID:
-          </div>
-
-          <div
-            flex items-center
-            w-full
-            col-span-6
-          >
-            <TheMultiSelect
-              :options="teamIdsOptions"
-              :selected-options="teamIdsSelectedItems"
-              @select="teamIdsOnSelect"
-            />
-          </div>
-
-          <div
-            v-if="rank.contest.options.enableOrganization"
-            flex items-center
-            text-sm
-          >
-            {{ t("standings.organization") }}:
-          </div>
-
-          <div
-            v-if="rank.contest.options.enableOrganization"
-            flex items-center
-            w-full
-            col-span-6
-          >
-            <TheMultiSelect
-              :options="orgOptions"
-              :selected-options="orgSelectedItems"
-              @select="orgOnSelect"
-            />
+              <button
+                type="button"
+                class="op40 hover:op100"
+                :aria-label="`Remove ${getItemText(item)}`"
+                @click="removeSelectedItem(item)"
+              >
+                <span i-carbon-close aria-hidden="true" />
+              </button>
+            </span>
           </div>
         </div>
       </div>

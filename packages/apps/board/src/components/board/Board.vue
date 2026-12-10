@@ -479,7 +479,11 @@ function updateRankTableZoom() {
   // needs zooming when its preferred width clearly exceeds the container. The
   // small tolerance avoids a pointless zoom (and Safari's zoom quirks) when the
   // two are only a fraction of a pixel apart.
-  if (containerWidth === 0 || tableWidth <= containerWidth * 1.01) {
+  // Keep this comparison in `>=` form: UnoCSS's attributify extractor mistakes
+  // a `<=` in script code for a tag start and skips everything up to the next
+  // `>`, which silently dropped the template's `font-serif` utilities from the
+  // dev CSS.
+  if (containerWidth === 0 || containerWidth * 1.01 >= tableWidth) {
     return;
   }
 

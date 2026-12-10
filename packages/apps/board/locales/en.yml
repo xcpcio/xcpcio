@@ -144,7 +144,9 @@ standings:
 
   place: Place
   organization: Organization
+  organizations: Organizations
   team: Team
+  teams: Teams
   group: Group
   solved: Solved
   penalty: Penalty
