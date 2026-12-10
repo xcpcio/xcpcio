@@ -144,7 +144,9 @@ standings:
 
   place: Place
   organization: Organization
+  organizations: 组织
   team: Team
+  teams: 队伍
   group: 组别
   solved: Solved
   penalty: Penalty

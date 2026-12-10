@@ -5,6 +5,8 @@ import { MultiSelect } from "vue-search-select";
 interface Props {
   options: SelectOptionItem[];
   selectedOptions: SelectOptionItem[];
+  placeholder?: string;
+  hideSelectedOptions?: boolean;
 }
 
 interface Emits {
@@ -40,6 +42,8 @@ function onSelect(selectedItems: SelectOptionItem[], lastSelectItem: SelectOptio
     :class="{ 'is-composing': isComposing }"
     :options="options"
     :selected-options="selectedOptions"
+    :placeholder="placeholder"
+    :hide-selected-options="hideSelectedOptions"
     @select="onSelect"
     @compositionstart="onCompositionStart"
     @compositionend="onCompositionEnd"
