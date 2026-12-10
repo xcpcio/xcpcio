@@ -114,9 +114,20 @@ describe("index search shortcut", () => {
     wrapper.unmount();
   });
 
+  it("shows the Ctrl/Cmd+F keycap hint", async () => {
+    const wrapper = await mountIndexView();
+    const hint = wrapper.get(".search-shortcut-hint");
+
+    expect(hint.text()).toContain("F");
+    expect(hint.attributes("aria-hidden")).toBe("true");
+
+    wrapper.unmount();
+  });
+
   it("flashes the search box when it is already focused", async () => {
     const wrapper = await mountIndexView();
     const input = wrapper.get<HTMLInputElement>("input[aria-label=\"Search\"]");
+    const hint = wrapper.get(".search-shortcut-hint");
 
     // The search box is auto-focused on mount, so focusing it again is
     // invisible; the flash is what tells the user the shortcut landed.
@@ -127,6 +138,7 @@ describe("index search shortcut", () => {
     await nextTick();
 
     expect(input.classes()).toContain("search-input-highlight");
+    expect(hint.classes()).toContain("search-shortcut-hint-active");
 
     wrapper.unmount();
   });

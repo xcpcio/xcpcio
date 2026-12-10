@@ -231,7 +231,7 @@ const isUnknownScope = computed(() => {
 
           <div
             class="w-full max-w-[62rem] px-4 lg:max-w-[60rem] lg:px-0"
-            :class="{ 'mt-3': isDirectoryPage }"
+            :class="{ 'mt-3': isDirectoryPage, 'index-search-row': !isDirectoryPage }"
           >
             <SearchInput
               ref="searchInputRef"
@@ -288,6 +288,14 @@ const isUnknownScope = computed(() => {
    * right. Pad by the overlap plus a 1.5rem gap so they never collide.
    */
   .index-breadcrumb-row {
+    padding-right: max(0px, calc(44.8rem - 50vw));
+  }
+
+  /*
+   * On the root page the search box shares the NavBar row, so it needs the
+   * same padding to keep its shortcut hint clear of the nav icon group.
+   */
+  .index-search-row {
     padding-right: max(0px, calc(44.8rem - 50vw));
   }
 }

@@ -7,7 +7,15 @@ const { modelValue } = defineModels<{
 
 const inputEl = $ref<HTMLInputElement>();
 let isHighlighted = $ref(false);
+let shortcutHint = $ref<string | null>(null);
 let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+
+onMounted(() => {
+  // Detect the platform on the client so the prerendered HTML stays stable.
+  // Touch-only devices get no hint (CSS hides it); they have no Ctrl+F.
+  const platform = navigator.platform || navigator.userAgent;
+  shortcutHint = /mac|iphone|ipad|ipod/i.test(platform) ? "⌘ F" : "Ctrl F";
+});
 
 const vFocus = {
   mounted: (el: HTMLElement) => el.focus(),
@@ -62,6 +70,14 @@ defineExpose({ focus });
       placeholder="Search..."
       :class="{ 'search-input-highlight': isHighlighted }"
     >
+    <span
+      v-if="shortcutHint && !modelValue?.length"
+      class="search-shortcut-hint"
+      :class="{ 'search-shortcut-hint-active': isHighlighted }"
+      aria-hidden="true"
+    >
+      {{ shortcutHint }}
+    </span>
     <button
       v-if="modelValue?.length"
       absolute flex right-2 w-10 top-2 bottom-2 text-xl op30 hover:op90
@@ -79,6 +95,43 @@ defineExpose({ focus });
 </template>
 
 <style scoped>
+.search-shortcut-hint {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid rgb(209, 213, 219);
+  border-radius: 0.25rem;
+  color: rgb(156, 163, 175);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-shortcut-hint {
+    display: block;
+  }
+}
+
+html.dark .search-shortcut-hint {
+  border-color: rgb(107, 114, 128);
+}
+
+.search-shortcut-hint-active {
+  animation: search-shortcut-press 0.25s ease-out;
+}
+
+@keyframes search-shortcut-press {
+  45% {
+    transform: translateY(-50%) scale(0.88);
+  }
+}
+
 input.search-input-highlight {
   animation: search-input-highlight 1s ease-out;
 }
