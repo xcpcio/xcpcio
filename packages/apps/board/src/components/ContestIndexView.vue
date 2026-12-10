@@ -157,7 +157,7 @@ const isUnknownScope = computed(() => {
 <template>
   <div
     class="w-full"
-    lg:of-x-hidden
+    lg:of-x-clip
     flex flex-col justify-center items-center
   >
     <h1 class="sr-only">
