@@ -16,7 +16,7 @@ import {
   normalizeIndexPath,
 } from "@board/composables/indexPage";
 
-import { useFetch } from "@vueuse/core";
+import { useEventListener, useFetch } from "@vueuse/core";
 import { createContestIndexList } from "@xcpcio/core";
 
 const props = defineProps<{
@@ -50,6 +50,30 @@ function clearSearch() {
   searchText.value = null;
   searchInputRef.value?.focus();
 }
+
+function focusSearchInput(event: KeyboardEvent) {
+  // Ctrl/Cmd+F is the browser's find shortcut. On the index page the search
+  // box filters the contest list, so point the shortcut at it instead.
+  if (event.key.toLowerCase() !== "f" || !(event.ctrlKey || event.metaKey) || event.altKey) {
+    return;
+  }
+
+  // Keep the browser's find bar when the search box is not rendered (loading
+  // or error), and don't pull focus out of an open dialog.
+  const searchInput = searchInputRef.value;
+  if (searchInput === null || document.querySelector("[role=\"dialog\"]")) {
+    return;
+  }
+
+  event.preventDefault();
+  searchInput.focus();
+}
+
+useEventListener(
+  typeof document === "undefined" ? null : document,
+  "keydown",
+  focusSearchInput,
+);
 
 watch(searchText, (value) => {
   if (value?.length === 0) {
@@ -133,7 +157,7 @@ const isUnknownScope = computed(() => {
 <template>
   <div
     class="w-full"
-    lg:of-x-hidden
+    lg:of-x-clip
     flex flex-col justify-center items-center
   >
     <h1 class="sr-only">
@@ -207,7 +231,7 @@ const isUnknownScope = computed(() => {
 
           <div
             class="w-full max-w-[62rem] px-4 lg:max-w-[60rem] lg:px-0"
-            :class="{ 'mt-3': isDirectoryPage }"
+            :class="{ 'mt-3': isDirectoryPage, 'index-search-row': !isDirectoryPage }"
           >
             <SearchInput
               ref="searchInputRef"
@@ -264,6 +288,14 @@ const isUnknownScope = computed(() => {
    * right. Pad by the overlap plus a 1.5rem gap so they never collide.
    */
   .index-breadcrumb-row {
+    padding-right: max(0px, calc(44.8rem - 50vw));
+  }
+
+  /*
+   * On the root page the search box shares the NavBar row, so it needs the
+   * same padding to keep its shortcut hint clear of the nav icon group.
+   */
+  .index-search-row {
     padding-right: max(0px, calc(44.8rem - 50vw));
   }
 }
