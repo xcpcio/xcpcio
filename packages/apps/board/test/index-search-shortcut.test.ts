@@ -1,6 +1,7 @@
 import ContestIndexView from "@board/components/ContestIndexView.vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import { createI18n } from "vue-i18n";
 import { createMemoryHistory, createRouter } from "vue-router";
 
@@ -109,6 +110,43 @@ describe("index search shortcut", () => {
     input.element.blur();
     dispatchKeydown({ key: "F", metaKey: true });
     expect(document.activeElement).toBe(input.element);
+
+    wrapper.unmount();
+  });
+
+  it("flashes the search box when it is already focused", async () => {
+    const wrapper = await mountIndexView();
+    const input = wrapper.get<HTMLInputElement>("input[aria-label=\"Search\"]");
+
+    // The search box is auto-focused on mount, so focusing it again is
+    // invisible; the flash is what tells the user the shortcut landed.
+    expect(document.activeElement).toBe(input.element);
+    expect(input.classes()).not.toContain("search-input-highlight");
+
+    dispatchKeydown({ key: "f", ctrlKey: true });
+    await nextTick();
+
+    expect(input.classes()).toContain("search-input-highlight");
+
+    wrapper.unmount();
+  });
+
+  it("clears the flash after a second", async () => {
+    const wrapper = await mountIndexView();
+    const input = wrapper.get<HTMLInputElement>("input[aria-label=\"Search\"]");
+
+    vi.useFakeTimers();
+    try {
+      dispatchKeydown({ key: "f", ctrlKey: true });
+      await nextTick();
+      expect(input.classes()).toContain("search-input-highlight");
+
+      vi.advanceTimersByTime(1000);
+      await nextTick();
+      expect(input.classes()).not.toContain("search-input-highlight");
+    } finally {
+      vi.useRealTimers();
+    }
 
     wrapper.unmount();
   });

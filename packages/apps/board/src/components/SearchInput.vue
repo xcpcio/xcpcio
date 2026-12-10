@@ -1,9 +1,14 @@
 <script setup lang="ts">
+const HIGHLIGHT_DURATION_MS = 1000;
+
 const { modelValue } = defineModels<{
   modelValue: string | null;
 }>();
 
 const inputEl = $ref<HTMLInputElement>();
+let isHighlighted = $ref(false);
+let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+
 const vFocus = {
   mounted: (el: HTMLElement) => el.focus(),
 };
@@ -13,12 +18,27 @@ function clear() {
   inputEl?.focus();
 }
 
+function highlight() {
+  isHighlighted = true;
+  clearTimeout(highlightTimer);
+  highlightTimer = setTimeout(() => {
+    isHighlighted = false;
+  }, HIGHLIGHT_DURATION_MS);
+}
+
 function focus() {
   inputEl?.focus();
   // A focused input does not scroll back into view on its own once it is the
   // active element, so reveal it like a mobile tap would.
   inputEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  // The input is auto-focused on mount, so focusing it again is invisible;
+  // flash it so the user can tell the shortcut landed here.
+  highlight();
 }
+
+onUnmounted(() => {
+  clearTimeout(highlightTimer);
+});
 
 defineExpose({ focus });
 </script>
@@ -40,6 +60,7 @@ defineExpose({ focus });
       outline="none active:none"
       aria-label="Search"
       placeholder="Search..."
+      :class="{ 'search-input-highlight': isHighlighted }"
     >
     <button
       v-if="modelValue?.length"
@@ -56,3 +77,26 @@ defineExpose({ focus });
     </button>
   </div>
 </template>
+
+<style scoped>
+input.search-input-highlight {
+  animation: search-input-highlight 1s ease-out;
+}
+
+@keyframes search-input-highlight {
+  from {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.45);
+  }
+
+  to {
+    box-shadow: 0 0 0 12px rgba(13, 148, 136, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input.search-input-highlight {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.45);
+  }
+}
+</style>
