@@ -3,6 +3,7 @@ import type { Item } from "@board/components/board/SecondLevelMenu.vue";
 import type { Contest, Submissions, Team, Teams } from "@xcpcio/core";
 import type { Contest as IContest, Submissions as ISubmissions, Teams as ITeams, Lang } from "@xcpcio/types";
 
+import FilterModal from "@board/components/board/FilterModal.vue";
 import AsyncLoading from "@board/components/common/AsyncLoading.vue";
 import { setFallbackIndexPath } from "@board/composables/indexPage";
 import { isBoardDataNotFound } from "@board/composables/useQueryBoardData";
@@ -272,6 +273,7 @@ const groupMenuList = computed(() => {
 const currentType = ref("rank");
 const isHiddenOptionsModal = ref(true);
 const isHiddenFilterModal = ref(true);
+const filterModalRef = ref<InstanceType<typeof FilterModal> | null>(null);
 
 function onChangeCurrentType(type: string) {
   if (type === "options") {
@@ -400,7 +402,22 @@ onKeyStroke("S", (_e) => {
   }
 }, { dedupe: false });
 
-onKeyStroke("f", (e) => {
+onKeyStroke(["f", "F"], (e) => {
+  // Check for Command+F (Meta+F on macOS, Ctrl+F on other platforms)
+  if (!e.metaKey && !e.ctrlKey) {
+    return;
+  }
+
+  // The filter modal owns the shortcut while it is open: pressing it again
+  // closes the modal and keeps the filters that are already applied.
+  if (!isHiddenFilterModal.value) {
+    e.preventDefault();
+    filterModalRef.value?.confirmAndClose();
+    return;
+  }
+
+  // Leave other shortcuts and the browser's find bar alone while another
+  // modal is open.
   if (isAnyModalOpen()) {
     return;
   }
@@ -413,29 +430,11 @@ onKeyStroke("f", (e) => {
     return;
   }
 
-  // Check for Command+F (Meta+F on macOS, Ctrl+F on other platforms)
-  if (!e.metaKey && !e.ctrlKey) {
-    return;
-  }
-
   // Prevent browser's default find functionality
   e.preventDefault();
 
-  if (isUserTyping()) {
-    return;
-  }
-
-  if (!isHiddenFilterModal.value) {
-    isHiddenFilterModal.value = true;
-    return;
-  }
-
-  if (isAnyModalOpen()) {
-    return;
-  }
-
   isHiddenFilterModal.value = false;
-}, { dedupe: false, target: window });
+}, { dedupe: true, target: window });
 
 const reFetchThrottleFn = useThrottleFn(() => {
   refetch();
@@ -740,6 +739,7 @@ onMounted(() => {
 
       <FilterModal
         v-if="!isHiddenFilterModal"
+        ref="filterModalRef"
         v-model:is-hidden="isHiddenFilterModal"
         v-model:rank-options="rankOptions"
         :rank="rank"

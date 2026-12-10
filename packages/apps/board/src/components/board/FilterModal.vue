@@ -108,12 +108,17 @@ const localStorageKeyForFilterOrganizations = getLocalStorageKeyForFilterOrganiz
 const localStorageKeyForFilterTeams = getLocalStorageKeyForFilterTeams();
 const localStorageKeyForFilterTeamIds = getLocalStorageKeyForFilterTeamIds();
 
+function persistFilters() {
+  // can't use useStorage, maybe it's a bug
+  localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(orgSelectedItems.value));
+  localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teamsSelectedItems.value));
+  localStorage.setItem(localStorageKeyForFilterTeamIds, JSON.stringify(teamIdsSelectedItems.value));
+}
+
 async function onBeforeClose(reason: ModalCloseReason) {
   if (reason === "outside") {
     // Click outside: confirm and save changes
-    localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(orgSelectedItems.value));
-    localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teamsSelectedItems.value));
-    localStorage.setItem(localStorageKeyForFilterTeamIds, JSON.stringify(teamIdsSelectedItems.value));
+    persistFilters();
   } else {
     // Esc key or X button: cancel and restore previous state
     rankOptions.value.setSelf(beforeRankOptions);
@@ -121,14 +126,14 @@ async function onBeforeClose(reason: ModalCloseReason) {
   }
 }
 
-function onConfirm() {
-  // can't use useStorage, maybe it's a bug
-  localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(orgSelectedItems.value));
-  localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teamsSelectedItems.value));
-  localStorage.setItem(localStorageKeyForFilterTeamIds, JSON.stringify(teamIdsSelectedItems.value));
-
+function confirmAndClose() {
+  persistFilters();
   isHidden.value = true;
 }
+
+// The Ctrl/Cmd+F shortcut toggles this modal: closing it keeps the filters
+// that are already applied, like clicking outside or pressing Confirm.
+defineExpose({ confirmAndClose });
 </script>
 
 <template>
@@ -223,7 +228,7 @@ function onConfirm() {
           class="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
           font-medium text-sm
           rounded-md
-          @click="onConfirm"
+          @click="confirmAndClose"
         >
           {{ t("button.confirm") }}
         </button>
