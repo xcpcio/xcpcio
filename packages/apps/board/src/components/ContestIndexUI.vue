@@ -257,7 +257,7 @@ const logo = computed(() => {
 
 .MuiIconButton-label {
   -webkit-font-smoothing: antialiased;
-  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+  font-family: inherit;
   font-weight: 400;
   line-height: 1.43;
   letter-spacing: 0.01071em;

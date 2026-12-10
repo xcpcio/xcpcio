@@ -4,13 +4,70 @@ import {
   presetIcons,
   presetTypography,
   presetUno,
-  presetWebFonts,
   transformerDirectives,
   transformerVariantGroup,
 } from "unocss";
 
+// System font stacks with explicit CJK fallbacks, so Chinese text resolves to
+// the same font on macOS, Windows and Linux instead of the browser default.
+const sansFontFamily = [
+  "ui-sans-serif",
+  "system-ui",
+  "-apple-system",
+  "\"Segoe UI\"",
+  "Roboto",
+  "\"Helvetica Neue\"",
+  "Arial",
+  "\"Noto Sans SC\"",
+  "\"Noto Sans CJK SC\"",
+  "\"PingFang SC\"",
+  "\"Hiragino Sans GB\"",
+  "\"Microsoft YaHei\"",
+  "sans-serif",
+  "\"Apple Color Emoji\"",
+  "\"Segoe UI Emoji\"",
+  "\"Segoe UI Symbol\"",
+  "\"Noto Color Emoji\"",
+].join(", ");
+
+const serifFontFamily = [
+  "ui-serif",
+  "Georgia",
+  "Cambria",
+  "\"Times New Roman\"",
+  "Times",
+  "\"Noto Serif SC\"",
+  "\"Noto Serif CJK SC\"",
+  "\"Songti SC\"",
+  "\"STSong\"",
+  "SimSun",
+  "serif",
+].join(", ");
+
+const monoFontFamily = [
+  "ui-monospace",
+  "SFMono-Regular",
+  "Menlo",
+  "Monaco",
+  "Consolas",
+  "\"Liberation Mono\"",
+  "\"Courier New\"",
+  "\"Noto Sans Mono CJK SC\"",
+  "\"Noto Sans SC\"",
+  "\"Noto Sans CJK SC\"",
+  "\"PingFang SC\"",
+  "\"Hiragino Sans GB\"",
+  "\"Microsoft YaHei\"",
+  "monospace",
+].join(", ");
+
 export default defineConfig({
   theme: {
+    fontFamily: {
+      sans: sansFontFamily,
+      serif: serifFontFamily,
+      mono: monoFontFamily,
+    },
     colors: {
       primary: {
         50: "#eff6ff",
@@ -62,13 +119,6 @@ export default defineConfig({
       },
     }),
     presetTypography(),
-    presetWebFonts({
-      fonts: {
-        // sans: "DM Sans",
-        // serif: "DM Serif Display",
-        // mono: "DM Mono",
-      },
-    }),
   ],
   transformers: [
     transformerDirectives(),

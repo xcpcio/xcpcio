@@ -72,7 +72,7 @@ defineExpose({ focus });
     >
     <span
       v-if="shortcutHint && !modelValue?.length"
-      class="search-shortcut-hint"
+      class="search-shortcut-hint font-mono"
       :class="{ 'search-shortcut-hint-active': isHighlighted }"
       aria-hidden="true"
     >
@@ -104,7 +104,6 @@ defineExpose({ focus });
   border: 1px solid rgb(209, 213, 219);
   border-radius: 0.25rem;
   color: rgb(156, 163, 175);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
   line-height: 1;
   pointer-events: none;

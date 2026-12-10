@@ -552,10 +552,10 @@ onMounted(() => {
 
       <div
         v-if="!rank.contest.banner || (rank.contest.banner && rank.contest.bannerMode === 'ALL')"
-        class="title"
+        class="title font-serif"
         :class="[widthClass]"
         flex justify-center
-        text-center text-3xl font-normal font-serif
+        text-center text-3xl font-normal
         mb-2
       >
         <h1 class="max-w-[92%]">

@@ -115,7 +115,6 @@
     "vite-plugin-inspect": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
     "vite-plugin-vue-layouts": "catalog:",
-    "vite-plugin-webfont-dl": "catalog:",
     "vite-ssg": "catalog:",
     "vite-ssg-sitemap": "catalog:",
     "vitest": "catalog:",

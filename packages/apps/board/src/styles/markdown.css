@@ -3,7 +3,7 @@
 }
 
 .prose .shiki {
-  font-family: "DM Mono", monospace;
+  font-family: theme("fontFamily.mono");
   font-size: 1.2em;
   line-height: 1.4;
 }
