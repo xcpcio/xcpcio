@@ -79,10 +79,13 @@ const allOptions = computed(() => [
 ]);
 
 const filterPlaceholder = computed(() => {
-  const parts = [t("standings.team"), t("team_info.team_id")];
+  // Don't reuse the standings table headers here: they stay in English in
+  // zh-CN (like the scoreboard terms), while the filter placeholder should be
+  // localized.
+  const parts = [t("filter_modal.team"), t("team_info.team_id")];
 
   if (rank.value.contest.options.enableOrganization) {
-    parts.push(t("standings.organization"));
+    parts.push(t("filter_modal.organization"));
   }
 
   return parts.join(" / ");

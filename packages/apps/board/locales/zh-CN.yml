@@ -25,6 +25,10 @@ common:
   close: 关闭
   colon: ：
 
+filter_modal:
+  team: 队伍
+  organization: 组织
+
 index:
   start: 开始时间
   duration: 持续时长
