@@ -1,7 +1,7 @@
 {
   "name": "@xcpcio/types",
   "type": "module",
-  "version": "0.104.0",
+  "version": "0.104.1",
   "description": "Types for XCPCIO",
   "author": "Dup4 <dup4@xcpcio.com>",
   "license": "MIT",
