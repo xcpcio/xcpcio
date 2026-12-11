@@ -6,9 +6,12 @@ import { getAwardKey, getProblemColorClass, getProblemShow, getProblemSign, getS
 import { getImageSource, Rank, RankOptions } from "@xcpcio/core";
 import cloneDeep from "lodash/cloneDeep";
 
+// The exported SVG is rasterized as an image, where the page's @font-face
+// fonts (DM Sans / DM Mono) are not available, so keep system font stacks.
 const FONT_FAMILY = "Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
 // The live standings table uses `font-mono`; keep table text monospaced too.
-const TABLE_FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+// The generic family must stay last, or the CJK fallbacks before it are ignored.
+const TABLE_FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace";
 const PADDING = 32;
 const TITLE_HEIGHT = 92;
 const HEADER_HEIGHT = 52;

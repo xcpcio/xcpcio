@@ -85,7 +85,6 @@ grammarly-desktop-integration {
 }
 
 :root {
-  --cm-font-family: "Fira Code", monospace;
   --cm-foreground: #393a3480;
   --cm-background: #fdfdfd;
   --cm-comment: #a0ada0;
