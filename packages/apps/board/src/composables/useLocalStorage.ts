@@ -14,7 +14,7 @@ export function getLocalStorageKeyForFilterTeams() {
   return key;
 }
 
-export function getLocalStorageKeyForFilterTeamIds() {
+export function getLegacyLocalStorageKeyForFilterTeamIds() {
   const route = useRoute();
   const key = `filter-team-ids-${route.path}`;
 
@@ -31,13 +31,6 @@ export function useLocalStorageForFilterOrganizations() {
 export function useLocalStorageForFilterTeams() {
   const route = useRoute();
   const key = `filter-teams-${route.path}`;
-
-  return useStorage(key, [] as Array<SelectOptionItem>);
-}
-
-export function useLocalStorageForFilterTeamIds() {
-  const route = useRoute();
-  const key = `filter-team-ids-${route.path}`;
 
   return useStorage(key, [] as Array<SelectOptionItem>);
 }
