@@ -65,7 +65,7 @@ watch(() => props.submissionReaction.url, () => {
       bg-white
       shadow
       relative overflow-hidden
-      class="h-[100%]"
+      class="max-w-[calc(100vw-1rem)]"
       :class="[width ?? 'w-[540px]']"
       @click.stop
     >
@@ -75,7 +75,7 @@ watch(() => props.submissionReaction.url, () => {
         controls autoplay
         playsinline
         preload="metadata"
-        class="w-full h-full object-contain"
+        class="block w-full h-auto max-h-[85vh] object-contain bg-black"
       >
         <source
           :src="submissionReaction.url"
@@ -85,8 +85,8 @@ watch(() => props.submissionReaction.url, () => {
       </video>
       <div
         absolute top-0.5 right-0.5
-        text-black
-        rounded-md p-2 transition-colors duration-300 focus:outline-none
+        class="text-white bg-black/45 hover:bg-black/70 rounded-full backdrop-blur"
+        p-2 transition-colors duration-300 focus:outline-none
         cursor-pointer
         @click="closeModal"
       >
