@@ -21,12 +21,34 @@ function closeModalOnBackgroundClick(event: MouseEvent) {
   }
 }
 
-watch(() => props.isOpen, (newValue) => {
-  if (newValue && videoPlayer.value) {
-    videoPlayer.value.play();
+async function playVideo() {
+  await nextTick();
+
+  const player = videoPlayer.value;
+  if (!player) {
+    return;
+  }
+
+  try {
+    await player.play();
+  } catch {
+    // Autoplay can be rejected (e.g. iOS blocks unmuted playback); the native
+    // controls still let the user start it.
+  }
+}
+
+watch(() => props.isOpen, async (newValue) => {
+  if (newValue) {
+    await playVideo();
   } else if (videoPlayer.value) {
     videoPlayer.value.pause();
     videoPlayer.value.currentTime = 0;
+  }
+}, { immediate: true });
+
+watch(() => props.submissionReaction.url, () => {
+  if (props.isOpen) {
+    void playVideo();
   }
 });
 </script>
@@ -49,8 +71,11 @@ watch(() => props.isOpen, (newValue) => {
     >
       <video
         ref="videoPlayer"
+        :key="submissionReaction.url"
         controls autoplay
-        class="w-full h-full"
+        playsinline
+        preload="metadata"
+        class="w-full h-full object-contain"
       >
         <source
           :src="submissionReaction.url"
