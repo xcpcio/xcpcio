@@ -10,6 +10,25 @@ const props = defineProps<{
 const emit = defineEmits(["close"]);
 
 const videoPlayer = ref<HTMLVideoElement | null>(null);
+const videoAspectRatio = ref<number | null>(null);
+
+function onLoadedMetadata(event: Event) {
+  const player = event.currentTarget as HTMLVideoElement;
+
+  if (player.videoWidth > 0 && player.videoHeight > 0) {
+    videoAspectRatio.value = player.videoWidth / player.videoHeight;
+  }
+}
+
+// Cap the panel width so the video is never taller than max-h-[85vh]. Without
+// it, object-contain would letterbox tall videos with black bars on the sides.
+const panelMaxWidth = computed(() => {
+  if (!videoAspectRatio.value) {
+    return undefined;
+  }
+
+  return `min(calc(100vw - 1rem), calc(85vh * ${videoAspectRatio.value}))`;
+});
 
 function closeModal() {
   emit("close");
@@ -47,6 +66,8 @@ watch(() => props.isOpen, async (newValue) => {
 }, { immediate: true });
 
 watch(() => props.submissionReaction.url, () => {
+  videoAspectRatio.value = null;
+
   if (props.isOpen) {
     void playVideo();
   }
@@ -67,6 +88,7 @@ watch(() => props.submissionReaction.url, () => {
       relative overflow-hidden
       class="max-w-[calc(100vw-1rem)]"
       :class="[width ?? 'w-[540px]']"
+      :style="{ maxWidth: panelMaxWidth }"
       @click.stop
     >
       <video
@@ -76,6 +98,7 @@ watch(() => props.submissionReaction.url, () => {
         playsinline
         preload="metadata"
         class="block w-full h-auto max-h-[85vh] object-contain bg-black"
+        @loadedmetadata="onLoadedMetadata"
       >
         <source
           :src="submissionReaction.url"
