@@ -27,6 +27,7 @@ common:
 
 filter_modal:
   team: Team
+  location: Location
   organization: Organization
 
 index:

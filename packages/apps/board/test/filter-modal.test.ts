@@ -27,6 +27,7 @@ const messages = {
     button: { confirm: "Confirm", cancel: "Cancel" },
     filter_modal: {
       team: "Team",
+      location: "Location",
       organization: "Organization",
     },
     standings: {
@@ -35,13 +36,13 @@ const messages = {
       organization: "Organization",
       organizations: "Organizations",
     },
-    team_info: { team_id: "Team ID" },
     type_menu: { filter: "Filter" },
   },
   "zh-CN": {
     button: { confirm: "确认", cancel: "取消" },
     filter_modal: {
       team: "队伍",
+      location: "座位号",
       organization: "组织",
     },
     standings: {
@@ -50,7 +51,6 @@ const messages = {
       organization: "Organization",
       organizations: "组织",
     },
-    team_info: { team_id: "队伍 ID" },
     type_menu: { filter: "筛选" },
   },
 };
@@ -66,8 +66,8 @@ async function mountFilterModal(rankOptions = new RankOptions(), locale = "en") 
   } as IContest);
 
   const teams = createTeams([
-    { team_id: "1", name: "Alpha", organization: "Org A" },
-    { team_id: "2", name: "Beta", organization: "Org B" },
+    { team_id: "1", name: "Alpha", organization: "Org A", location: "A-01" },
+    { team_id: "2", name: "Beta", organization: "Org B", location: "B-02" },
   ] as Array<ITeam>);
 
   const rank = new Rank(contest, teams, []);
@@ -117,7 +117,7 @@ describe("filter modal", () => {
       "team:2",
     ]);
     expect(options[0].text).toBe("[Organization] Org A");
-    expect(options[2].text).toBe("[Team] 1 · Alpha · Org A");
+    expect(options[2].text).toBe("[Team] A-01 · Alpha · Org A");
 
     wrapper.unmount();
   });
@@ -126,7 +126,7 @@ describe("filter modal", () => {
     const { wrapper } = await mountFilterModal(new RankOptions(), "zh-CN");
     const select = wrapper.getComponent(TheMultiSelect);
 
-    expect(select.props("placeholder")).toBe("队伍 / 队伍 ID / 组织");
+    expect(select.props("placeholder")).toBe("组织 / 队伍 / 座位号");
 
     wrapper.unmount();
   });
@@ -143,7 +143,6 @@ describe("filter modal", () => {
 
     expect(rankOptions.filterOrganizations.map(item => item.value)).toEqual(["Org A"]);
     expect(rankOptions.filterTeams.map(item => item.value)).toEqual(["2"]);
-    expect(rankOptions.filterTeamIds).toEqual([]);
 
     wrapper.unmount();
   });
@@ -151,20 +150,20 @@ describe("filter modal", () => {
   it("lists the current team and organization filters outside the select", async () => {
     const rankOptions = new RankOptions();
     rankOptions.setFilterOrganizations([{ value: "Org A", text: "[Organization] Org A" }]);
-    rankOptions.setFilterTeams([{ value: "1", text: "[Team] 1 · Alpha · Org A" }]);
+    rankOptions.setFilterTeams([{ value: "1", text: "[Team] A-01 · Alpha · Org A" }]);
 
     const { wrapper } = await mountFilterModal(rankOptions);
     const select = wrapper.getComponent(TheMultiSelect);
 
     expect(select.props("hideSelectedOptions")).toBe(true);
-    expect(select.props("placeholder")).toBe("Team / Team ID / Organization");
+    expect(select.props("placeholder")).toBe("Organization / Team / Location");
 
     expect(wrapper.text()).toContain("Teams");
     expect(wrapper.text()).toContain("Organizations");
 
     const removeButtons = wrapper.findAll("button[aria-label^=\"Remove\"]");
     expect(removeButtons.map(button => button.attributes("aria-label"))).toEqual([
-      "Remove 1 · Alpha · Org A",
+      "Remove A-01 · Alpha · Org A",
       "Remove Org A",
     ]);
 
@@ -176,28 +175,21 @@ describe("filter modal", () => {
     wrapper.unmount();
   });
 
-  it("folds existing team ID selections into the merged list", async () => {
+  it("shows the current team location for saved team filters", async () => {
     const rankOptions = new RankOptions();
-    rankOptions.setFilterTeams([{ value: "1", text: "old team" }]);
-    rankOptions.setFilterTeamIds([
-      { value: "1", text: "old team id" },
-      { value: "2", text: "old team id" },
-    ]);
+    rankOptions.setFilterTeams([{ value: "1", text: "[Team] 1 · Alpha · Org A" }]);
 
     const { wrapper } = await mountFilterModal(rankOptions);
     const selected = wrapper.getComponent(TheMultiSelect).props("selectedOptions") as Array<{ value: string; text: string }>;
 
-    expect(selected.map(item => item.value)).toEqual(["team:1", "team:2"]);
-    expect(selected[0].text).toBe("[Team] 1 · Alpha · Org A");
+    expect(selected.map(item => item.value)).toEqual(["team:1"]);
+    expect(selected[0].text).toBe("[Team] A-01 · Alpha · Org A");
 
     wrapper.unmount();
   });
 
-  it("persists the merged selection and drops the team ID key on confirm", async () => {
-    const rankOptions = new RankOptions();
-    rankOptions.setFilterTeamIds([{ value: "2", text: "old team id" }]);
-
-    const { wrapper } = await mountFilterModal(rankOptions);
+  it("persists the selection on confirm", async () => {
+    const { wrapper } = await mountFilterModal();
     const select = wrapper.getComponent(TheMultiSelect);
     const options = getOptions(wrapper);
     const organization = options.find(option => option.value === "organization:Org A")!;
@@ -211,9 +203,7 @@ describe("filter modal", () => {
     expect(localStorage.getItem(`filter-organizations-${ROUTE_PATH}`))
       .toBe(JSON.stringify([{ value: "Org A", text: "[Organization] Org A" }]));
     expect(localStorage.getItem(`filter-teams-${ROUTE_PATH}`))
-      .toBe(JSON.stringify([{ value: "2", text: "[Team] 2 · Beta · Org B" }]));
-    expect(localStorage.getItem(`filter-team-ids-${ROUTE_PATH}`)).toBeNull();
-    expect(rankOptions.filterTeamIds).toEqual([]);
+      .toBe(JSON.stringify([{ value: "2", text: "[Team] B-02 · Beta · Org B" }]));
     expect(wrapper.emitted("update:isHidden")?.at(-1)).toEqual([true]);
 
     wrapper.unmount();

@@ -64,7 +64,9 @@ const teamOptions = computed<Array<SelectOptionItem>>(() => {
   return rank.value.originTeams.map((team) => {
     const teamName = team.name.getOrDefault(lang.value);
     const orgName = team.organization?.name.getOrDefault(lang.value) ?? team.organizationName;
-    const details = [team.id, teamName, orgName].filter(Boolean).join(" · ");
+    // Use the team's location (usually the seat) as its identifier in the
+    // filter; it is more meaningful to search by than the internal team ID.
+    const details = [team.location, teamName, orgName].filter(Boolean).join(" · ");
 
     return {
       value: `${TEAM_OPTION_PREFIX}${team.id}`,
@@ -82,11 +84,13 @@ const filterPlaceholder = computed(() => {
   // Don't reuse the standings table headers here: they stay in English in
   // zh-CN (like the scoreboard terms), while the filter placeholder should be
   // localized.
-  const parts = [t("filter_modal.team"), t("team_info.team_id")];
+  const parts: Array<string> = [];
 
   if (rank.value.contest.options.enableOrganization) {
     parts.push(t("filter_modal.organization"));
   }
+
+  parts.push(t("filter_modal.team"), t("filter_modal.location"));
 
   return parts.join(" / ");
 });
@@ -109,9 +113,7 @@ function buildInitialSelectedItems(): Array<SelectOptionItem> {
     add(`${ORGANIZATION_OPTION_PREFIX}${item.value}`, item.text);
   });
 
-  // Team and Team ID were separate filters before they were merged; keep
-  // selections made under both of them.
-  [...props.rankOptions.filterTeams, ...props.rankOptions.filterTeamIds].forEach((item) => {
+  props.rankOptions.filterTeams.forEach((item) => {
     add(`${TEAM_OPTION_PREFIX}${item.value}`, item.text);
   });
 
@@ -147,8 +149,6 @@ function applySelectedItems(items: Array<SelectOptionItem>) {
   const { organizations, teams } = splitSelectedItems(items);
   rankOptions.value.setFilterOrganizations(organizations);
   rankOptions.value.setFilterTeams(teams);
-  // Team ID selections are folded into filterTeams now.
-  rankOptions.value.setFilterTeamIds([]);
 }
 
 const selectedGroups = computed(() => {
@@ -177,7 +177,6 @@ async function onCancel() {
 
 const localStorageKeyForFilterOrganizations = getLocalStorageKeyForFilterOrganizations();
 const localStorageKeyForFilterTeams = getLocalStorageKeyForFilterTeams();
-const localStorageKeyForFilterTeamIds = getLocalStorageKeyForFilterTeamIds();
 
 function persistFilters() {
   const { organizations, teams } = splitSelectedItems(selectedItems.value);
@@ -185,8 +184,6 @@ function persistFilters() {
   // can't use useStorage, maybe it's a bug
   localStorage.setItem(localStorageKeyForFilterOrganizations, JSON.stringify(organizations));
   localStorage.setItem(localStorageKeyForFilterTeams, JSON.stringify(teams));
-  // The Team ID filter was merged into the team list.
-  localStorage.removeItem(localStorageKeyForFilterTeamIds);
 }
 
 async function onBeforeClose(reason: ModalCloseReason) {

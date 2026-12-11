@@ -77,8 +77,8 @@ declare global {
   const getIndexChildDirectories: typeof import('./composables/indexPage').getIndexChildDirectories
   const getIndexSiblingDirectories: typeof import('./composables/indexPage').getIndexSiblingDirectories
   const getInjectedIndexPath: typeof import('./composables/indexPage').getInjectedIndexPath
+  const getLegacyLocalStorageKeyForFilterTeamIds: typeof import('./composables/useLocalStorage').getLegacyLocalStorageKeyForFilterTeamIds
   const getLocalStorageKeyForFilterOrganizations: typeof import('./composables/useLocalStorage').getLocalStorageKeyForFilterOrganizations
-  const getLocalStorageKeyForFilterTeamIds: typeof import('./composables/useLocalStorage').getLocalStorageKeyForFilterTeamIds
   const getLocalStorageKeyForFilterTeams: typeof import('./composables/useLocalStorage').getLocalStorageKeyForFilterTeams
   const getLocaleUrls: typeof import('./composables/runtimeConfig').getLocaleUrls
   const getMedalColor: typeof import('./composables/color').getMedalColor
@@ -274,7 +274,6 @@ declare global {
   const useLiveAnnouncer: typeof import('@vueuse/core').useLiveAnnouncer
   const useLocalStorage: typeof import('@vueuse/core').useLocalStorage
   const useLocalStorageForFilterOrganizations: typeof import('./composables/useLocalStorage').useLocalStorageForFilterOrganizations
-  const useLocalStorageForFilterTeamIds: typeof import('./composables/useLocalStorage').useLocalStorageForFilterTeamIds
   const useLocalStorageForFilterTeams: typeof import('./composables/useLocalStorage').useLocalStorageForFilterTeams
   const useMagicKeys: typeof import('@vueuse/core').useMagicKeys
   const useManualRefHistory: typeof import('@vueuse/core').useManualRefHistory
@@ -516,8 +515,8 @@ declare module 'vue' {
     readonly getIndexChildDirectories: UnwrapRef<typeof import('./composables/indexPage')['getIndexChildDirectories']>
     readonly getIndexSiblingDirectories: UnwrapRef<typeof import('./composables/indexPage')['getIndexSiblingDirectories']>
     readonly getInjectedIndexPath: UnwrapRef<typeof import('./composables/indexPage')['getInjectedIndexPath']>
+    readonly getLegacyLocalStorageKeyForFilterTeamIds: UnwrapRef<typeof import('./composables/useLocalStorage')['getLegacyLocalStorageKeyForFilterTeamIds']>
     readonly getLocalStorageKeyForFilterOrganizations: UnwrapRef<typeof import('./composables/useLocalStorage')['getLocalStorageKeyForFilterOrganizations']>
-    readonly getLocalStorageKeyForFilterTeamIds: UnwrapRef<typeof import('./composables/useLocalStorage')['getLocalStorageKeyForFilterTeamIds']>
     readonly getLocalStorageKeyForFilterTeams: UnwrapRef<typeof import('./composables/useLocalStorage')['getLocalStorageKeyForFilterTeams']>
     readonly getLocaleUrls: UnwrapRef<typeof import('./composables/runtimeConfig')['getLocaleUrls']>
     readonly getMedalColor: UnwrapRef<typeof import('./composables/color')['getMedalColor']>
@@ -710,7 +709,6 @@ declare module 'vue' {
     readonly useLiveAnnouncer: UnwrapRef<typeof import('@vueuse/core')['useLiveAnnouncer']>
     readonly useLocalStorage: UnwrapRef<typeof import('@vueuse/core')['useLocalStorage']>
     readonly useLocalStorageForFilterOrganizations: UnwrapRef<typeof import('./composables/useLocalStorage')['useLocalStorageForFilterOrganizations']>
-    readonly useLocalStorageForFilterTeamIds: UnwrapRef<typeof import('./composables/useLocalStorage')['useLocalStorageForFilterTeamIds']>
     readonly useLocalStorageForFilterTeams: UnwrapRef<typeof import('./composables/useLocalStorage')['useLocalStorageForFilterTeams']>
     readonly useMagicKeys: UnwrapRef<typeof import('@vueuse/core')['useMagicKeys']>
     readonly useManualRefHistory: UnwrapRef<typeof import('@vueuse/core')['useManualRefHistory']>

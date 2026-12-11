@@ -27,6 +27,7 @@ common:
 
 filter_modal:
   team: 队伍
+  location: 座位号
   organization: 组织
 
 index:

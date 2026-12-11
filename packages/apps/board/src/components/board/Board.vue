@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Item } from "@board/components/board/SecondLevelMenu.vue";
-import type { Contest, Submissions, Team, Teams } from "@xcpcio/core";
+import type { Contest, SelectOptionItem, Submissions, Team, Teams } from "@xcpcio/core";
 import type { Contest as IContest, Submissions as ISubmissions, Teams as ITeams, Lang } from "@xcpcio/types";
 
 import FilterModal from "@board/components/board/FilterModal.vue";
@@ -49,7 +49,22 @@ const enableAutoScroll = ref(false);
 (() => {
   const filterOrganizations = useLocalStorageForFilterOrganizations();
   const filterTeams = useLocalStorageForFilterTeams();
-  const filterTeamIds = useLocalStorageForFilterTeamIds();
+
+  // The separate Team ID filter was removed. Its saved values are team IDs,
+  // so fold them into the team filter and drop the legacy key.
+  const legacyFilterTeamIdsKey = getLegacyLocalStorageKeyForFilterTeamIds();
+  const legacyFilterTeamIds = useStorage<Array<SelectOptionItem>>(legacyFilterTeamIdsKey, []);
+
+  if (legacyFilterTeamIds.value.length > 0) {
+    const selectedTeamIds = new Set(filterTeams.value.map(item => item.value));
+
+    filterTeams.value = [
+      ...filterTeams.value,
+      ...legacyFilterTeamIds.value.filter(item => !selectedTeamIds.has(item.value)),
+    ];
+
+    legacyFilterTeamIds.value = null;
+  }
 
   if (filterOrganizations.value.length > 0) {
     rankOptions.value.setFilterOrganizations(filterOrganizations.value);
@@ -57,10 +72,6 @@ const enableAutoScroll = ref(false);
 
   if (filterTeams.value.length > 0) {
     rankOptions.value.setFilterTeams(filterTeams.value);
-  }
-
-  if (filterTeamIds.value.length > 0) {
-    rankOptions.value.setFilterTeamIds(filterTeamIds.value);
   }
 })();
 
