@@ -38,21 +38,19 @@ Board 的配置分为三个文件：
     "id": "1",
     "name": "队名",
     "organization": "组织名",
-    "official": 1,
-    "unofficial": 1,
-    "girl": 1
+    "group": ["official", "girl"]
   }
 ]
 ```
 
 - `id` 是队伍标识，建议使用 string；数字 ID 会被转成 string。
 - `name` 是队名。
-- 其中，`official`, `unofficial`, `girl` 是比较通用的 group。
-  - 如果设置了 `unofficial` 会有一个雪花标志。
-  - 如果设置了 `girl`，会有一个女生标志。
-  - 如果不是该组，不要将属性设成 0，直接不要有这个 key 即可。
-- 兼容旧数据：board 也接受 `team_id` / `team_name` 别名和 `{ "<id>": { ... } }` 的 map 形式。新数据请使用 `id` 和数组形式。
-- 如果有自定义 group 的需求，可以参考浙江省省赛的配置文件。
+- `group` 是队伍所属的分组数组，常用的 group 有 `official`, `unofficial`, `girl`。
+  - `unofficial` 会有一个雪花标志。
+  - `girl` 会有一个女生标志。
+  - 自定义 group 直接加进数组即可，可以参考浙江省省赛的配置文件。
+  - 如果队伍不属于某个组，不要在数组里写它即可。
+- 兼容旧数据：board 也接受 `team_id` / `team_name` 别名和 `{ "<id>": { ... } }` 的 map 形式；也会把旧的 `official` / `unofficial` / `girl` 布尔值以及任何值为真的自定义 flag（例如 `undergraduate: 1`）合并进 `group`。新数据请使用 `id` 和 `group` 数组。
 
 ## run.json
 

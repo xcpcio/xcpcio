@@ -38,9 +38,7 @@ This file stores information for all teams as a JSON array.
     "id": "1",
     "name": "Team Name",
     "organization": "Organization Name",
-    "official": 1,
-    "unofficial": 1,
-    "girl": 1
+    "group": ["official", "girl"]
   }
 ]
 ```
@@ -49,15 +47,12 @@ This file stores information for all teams as a JSON array.
 
 - **`id`**: Team identifier. Use a string; numeric identifiers are converted to strings.
 - **`name`**: Team name.
-- **Common Groups**: `official`, `unofficial`, `girl` are commonly used groups
-  - Setting `unofficial` will display a snowflake icon
-  - Setting `girl` will display a female icon
-  - If the team doesn't belong to a group, don't set the property to 0 - simply omit the key entirely
-- **Legacy fields**: the board also accepts `team_id` / `team_name` and the map form `{ "<id>": { ... } }` for older datasets. New data should use `id` and the array form.
-
-### Custom Groups
-
-For custom group requirements, you can refer to the Zhejiang Provincial Contest configuration files as examples.
+- **`group`**: Array of group names. Common groups are `official`, `unofficial`, and `girl`.
+  - `unofficial` displays a snowflake icon
+  - `girl` displays a female icon
+  - Add contest-specific groups as additional strings; see the Zhejiang Provincial Contest configuration files for examples
+  - If the team doesn't belong to a group, omit it from the array
+- **Legacy fields**: the board also accepts `team_id` / `team_name` and the map form `{ "<id>": { ... } }` for older datasets. It also folds the legacy `official` / `unofficial` / `girl` booleans and any truthy custom flag (for example `undergraduate: 1`) into `group`. New data should use `id` and the `group` array.
 
 ## run.json
 
