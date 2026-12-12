@@ -16,6 +16,7 @@ export interface SubmissionRun {
 
 export interface Submission {
   id?: string;
+  /** @deprecated Use `id` instead. */
   submission_id?: string;
 
   team_id: string;
@@ -34,4 +35,4 @@ export interface Submission {
   missing_reaction?: boolean;
 }
 
-export type Submissions = Array<Submission> | Record<string /* submission_id */, Submission>;
+export type Submissions = Array<Submission> | Record<string /* id */, Submission>;
