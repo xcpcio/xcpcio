@@ -3,9 +3,11 @@ import type { Persons } from "./person";
 
 export interface Team {
   id?: string;
+  /** @deprecated Use `id` instead. */
   team_id?: string;
 
   name?: Text;
+  /** @deprecated Use `name` instead. */
   team_name?: Text;
 
   description?: Text;
@@ -35,4 +37,4 @@ export interface Team {
   ip?: string;
 }
 
-export type Teams = Array<Team> | Record<string /* team_id */, Team>;
+export type Teams = Array<Team> | Record<string /* id */, Team>;

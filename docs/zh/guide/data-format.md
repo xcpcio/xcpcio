@@ -30,26 +30,28 @@ Board 的配置分为三个文件：
 
 ## team.json
 
-- 这个文件中存了所有队伍的信息。
+- 这个文件中存了所有队伍的信息，是一个 JSON 数组。
 
 ```json
-{
-  "team_id": {
-    "team_id": 1,
+[
+  {
+    "id": "1",
     "name": "队名",
     "organization": "组织名",
     "official": 1,
     "unofficial": 1,
     "girl": 1
   }
-}
+]
 ```
 
-- `team_id` 可以是 string 也可以是 number。
+- `id` 是队伍标识，建议使用 string；数字 ID 会被转成 string。
+- `name` 是队名。
 - 其中，`official`, `unofficial`, `girl` 是比较通用的 group。
   - 如果设置了 `unofficial` 会有一个雪花标志。
   - 如果设置了 `girl`，会有一个女生标志。
   - 如果不是该组，不要将属性设成 0，直接不要有这个 key 即可。
+- 兼容旧数据：board 也接受 `team_id` / `team_name` 别名和 `{ "<id>": { ... } }` 的 map 形式。新数据请使用 `id` 和数组形式。
 - 如果有自定义 group 的需求，可以参考浙江省省赛的配置文件。
 
 ## run.json
@@ -59,7 +61,8 @@ Board 的配置分为三个文件：
 ```json
 [
   {
-    "team_id": 1,
+    "id": "12345",
+    "team_id": "1",
     "problem_id": 0,
     "timestamp": 60,
     "status": "correct"
@@ -67,6 +70,8 @@ Board 的配置分为三个文件：
 ]
 ```
 
+- `id` 是提交标识（可选），在 `reaction_video_url_template` 等 URL 模板中可以通过 `${submission_id}` 使用。
+- `team_id` 是队伍标识，对应 `team.json` 中的 `id`。
 - `timestamp` 以 s 为单位的相对时间：
   - 如果是 Domjudge 的榜单，它的时间戳是以 s 为单位的，但是在榜单中是以 min 为单位的。所以可能需要转换一下，比如 1min20s(timestamp=80) 应该转换成 1min(timestamp=60)。
   - 对于其它需要 s 为单位的榜单，虽然前段展示的是以 min 为单位的，但是实际的排名计算是以 s 为单位的。
@@ -74,3 +79,4 @@ Board 的配置分为三个文件：
   - `correct`
   - `incorrect`
   - `pending`
+- 兼容旧数据：board 也接受 `submission_id` 作为 `id` 的别名。

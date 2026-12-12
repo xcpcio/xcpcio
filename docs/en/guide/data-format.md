@@ -30,28 +30,30 @@ Warm-up contests can reuse the official contest's files by pointing at the sibli
 
 ## team.json
 
-This file stores information for all teams.
+This file stores information for all teams as a JSON array.
 
 ```json
-{
-  "team_id": {
-    "team_id": 1,
+[
+  {
+    "id": "1",
     "name": "Team Name",
     "organization": "Organization Name",
     "official": 1,
     "unofficial": 1,
     "girl": 1
   }
-}
+]
 ```
 
 ### Team Properties
 
-- **`team_id`**: Can be either string or number
+- **`id`**: Team identifier. Use a string; numeric identifiers are converted to strings.
+- **`name`**: Team name.
 - **Common Groups**: `official`, `unofficial`, `girl` are commonly used groups
   - Setting `unofficial` will display a snowflake icon
   - Setting `girl` will display a female icon
   - If the team doesn't belong to a group, don't set the property to 0 - simply omit the key entirely
+- **Legacy fields**: the board also accepts `team_id` / `team_name` and the map form `{ "<id>": { ... } }` for older datasets. New data should use `id` and the array form.
 
 ### Custom Groups
 
@@ -64,7 +66,8 @@ This file stores all submission information.
 ```json
 [
   {
-    "team_id": 1,
+    "id": "12345",
+    "team_id": "1",
     "problem_id": 0,
     "timestamp": 60,
     "status": "correct"
@@ -74,13 +77,15 @@ This file stores all submission information.
 
 ### Submission Properties
 
-- **`team_id`**: Team identifier (string or number)
+- **`id`**: Submission identifier (optional). It is available to URL templates such as `reaction_video_url_template` as `${submission_id}`.
+- **`team_id`**: Team identifier; references the team's `id`.
 - **`problem_id`**: Problem identifier
 - **`timestamp`**: Relative time in seconds from contest start
 - **`status`**: Submission result, can only be:
   - `"correct"` - Accepted submission
   - `"incorrect"` - Wrong answer/runtime error/etc
   - `"pending"` - Still being judged
+- **Legacy fields**: the board also accepts `submission_id` as an alias for `id`.
 
 ### Timestamp Handling
 
