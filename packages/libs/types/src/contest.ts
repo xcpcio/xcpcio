@@ -1,6 +1,7 @@
 import type { BalloonColor, DataItem, DateTimeISO8601String, Image, Organizations, StatusTimeDisplay, Text, TimeUnit } from "./basic-types";
 import type { Problem } from "./problem";
 import type { SeatMap } from "./seat-map";
+import type { Teams } from "./team";
 
 export enum ContestState {
   PENDING = "PENDING",
@@ -107,6 +108,7 @@ export interface Contest {
 
   options?: ContestOptions;
 
+  team?: DataItem | Teams;
   organizations?: DataItem | Organizations;
   seat_map?: DataItem | SeatMap;
 

@@ -23,7 +23,30 @@ export function isBoardDataNotFound(error: unknown): boolean {
 }
 
 function isDataItem(obj: unknown): obj is { url: string } {
-  return obj !== null && typeof obj === "object" && "url" in obj;
+  return obj !== null && typeof obj === "object" && "url" in obj && typeof (obj as { url: unknown }).url === "string";
+}
+
+function resolveDataUrl(url: string, baseUrl: string): string {
+  return url.startsWith("http") ? url : `${baseUrl}/${url}`;
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    // Deliberately not a BoardDataError: only a missing config.json means the contest does not exist.
+    throw new Error(`fetch data failed. [url=${url}] [status=${res.status}] [statusText=${res.statusText}]`);
+  }
+
+  return await res.json() as T;
+}
+
+async function fetchTeams(contest: Contest, baseUrl: string): Promise<Teams> {
+  if (contest.team && !isDataItem(contest.team)) {
+    return contest.team;
+  }
+
+  const fetchUrl = contest.team ? resolveDataUrl(contest.team.url, baseUrl) : `${baseUrl}/team.json`;
+  return await fetchJson<Teams>(fetchUrl);
 }
 
 async function fetchAndAssignOrganizations(contest: Contest, baseUrl: string): Promise<void> {
@@ -31,12 +54,7 @@ async function fetchAndAssignOrganizations(contest: Contest, baseUrl: string): P
     return;
   }
 
-  const { url } = contest.organizations;
-  let fetchUrl = url;
-  if (!url.startsWith("http")) {
-    fetchUrl = `${baseUrl}/${url}`;
-  }
-
+  const fetchUrl = resolveDataUrl(contest.organizations.url, baseUrl);
   const orgRes = await fetch(fetchUrl);
   if (orgRes.ok) {
     contest.organizations = await orgRes.json();
@@ -48,19 +66,14 @@ async function fetchAndAssignSeatMap(contest: Contest, baseUrl: string): Promise
     return;
   }
 
-  const { url } = contest.seat_map;
-  let fetchUrl = url;
-  if (!url.startsWith("http")) {
-    fetchUrl = `${baseUrl}/${url}`;
-  }
-
+  const fetchUrl = resolveDataUrl(contest.seat_map.url, baseUrl);
   const seatMapRes = await fetch(fetchUrl);
   if (seatMapRes.ok) {
     contest.seat_map = await seatMapRes.json();
   }
 }
 
-async function fetch_board_data(target: string): Promise<BoardData> {
+export async function fetchBoardData(target: string): Promise<BoardData> {
   const endpoint = target.startsWith("/") ? target.slice(1) : target;
   let prefix = `${getRuntimeConfig().dataHost ?? ""}${endpoint}`;
   const options = {
@@ -80,32 +93,32 @@ async function fetch_board_data(target: string): Promise<BoardData> {
     prefix = prefix.slice(0, -1);
   }
 
-  const res = options.allInOne
-    ? [await fetch(prefix)]
-    : [
-        await fetch(`${prefix}/config.json`),
-        await fetch(`${prefix}/team.json`),
-        await fetch(`${prefix}/run.json`),
-      ];
+  const configRes = await fetch(options.allInOne ? prefix : `${prefix}/config.json`);
 
-  const { status, statusText } = res[0];
+  const { status, statusText } = configRes;
   if (status >= 400 || status < 200) {
     throw new BoardDataError(status, statusText);
   }
 
-  const jsonData = await Promise.all(res.map(r => r.json()));
+  const configJson = await configRes.json();
   if (options.allInOne) {
-    return jsonData[0];
+    return configJson;
   }
 
-  const contest = jsonData[0];
+  // The team source is defined in config.json, so it can only be resolved after the config is read.
+  const [teams, submissions] = await Promise.all([
+    fetchTeams(configJson, prefix),
+    fetchJson<Submissions>(`${prefix}/run.json`),
+  ]);
+
+  const contest = configJson;
   await fetchAndAssignOrganizations(contest, prefix);
   await fetchAndAssignSeatMap(contest, prefix);
 
   return {
     contest,
-    teams: jsonData[1],
-    submissions: jsonData[2],
+    teams,
+    submissions,
   };
 }
 
@@ -120,7 +133,7 @@ export function useQueryBoardData(target: string, queryOnce = false) {
 
   return useQuery({
     queryKey: [target],
-    queryFn: () => fetch_board_data(target),
+    queryFn: () => fetchBoardData(target),
     retry: (failureCount, error) => {
       if (error instanceof BoardDataError && error.status < 500) {
         return false;
