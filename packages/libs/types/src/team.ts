@@ -23,8 +23,11 @@ export interface Team {
   coaches?: Text | Array<Text> | Persons;
   members?: Text | Array<Text> | Persons;
 
+  /** @deprecated Use `group` instead. */
   official?: boolean;
+  /** @deprecated Use `group` instead. */
   unofficial?: boolean;
+  /** @deprecated Use `group` instead. */
   girl?: boolean;
 
   badge?: Image;
