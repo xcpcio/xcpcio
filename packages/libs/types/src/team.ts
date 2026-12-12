@@ -18,6 +18,7 @@ export interface Team {
   group?: Array<string>;
   tag?: Array<string>;
 
+  /** @deprecated Use `coaches` instead. */
   coach?: Text | Array<Text> | Persons;
   coaches?: Text | Array<Text> | Persons;
   members?: Text | Array<Text> | Persons;
