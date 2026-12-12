@@ -235,6 +235,8 @@ class ContestOptions(BaseModel):
 
     has_reaction_videos: Optional[bool] = None
     reaction_video_url_template: Optional[str] = None
+    reaction_video_width: Optional[int] = None
+    reaction_video_height: Optional[int] = None
 
     team_photo_url_template: Optional[Image] = None
     team_webcam_stream_url_template: Optional[str] = None

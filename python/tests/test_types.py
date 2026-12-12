@@ -85,6 +85,8 @@ class TestContestOptions:
         assert options.submission_timestamp_unit is None
         assert options.has_reaction_videos is None
         assert options.reaction_video_url_template is None
+        assert options.reaction_video_width is None
+        assert options.reaction_video_height is None
 
     def test_contest_options_with_values(self):
         """Test ContestOptions with provided values"""
@@ -93,6 +95,8 @@ class TestContestOptions:
             submission_timestamp_unit=constants.TIME_UNIT_MILLISECOND,
             has_reaction_videos=True,
             reaction_video_url_template="https://videos.com/{team_id}/{problem_id}",
+            reaction_video_width=1080,
+            reaction_video_height=1920,
             organization_logo_template=Image(url="https://images.com/orgs/{organization_id}.png"),
         )
 
@@ -100,6 +104,8 @@ class TestContestOptions:
         assert options.submission_timestamp_unit == constants.TIME_UNIT_MILLISECOND
         assert options.has_reaction_videos is True
         assert options.reaction_video_url_template == "https://videos.com/{team_id}/{problem_id}"
+        assert options.reaction_video_width == 1080
+        assert options.reaction_video_height == 1920
         assert options.organization_logo_template is not None
         assert options.organization_logo_template.url == "https://images.com/orgs/{organization_id}.png"
 
