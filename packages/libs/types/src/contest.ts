@@ -27,6 +27,10 @@ export interface ContestOptions {
   // example: https://your.video.cdn/wf/2025/${submission_id}.mp4
   // ${submission_id} will be replaced with the submission id
   reaction_video_url_template?: string;
+  // Intrinsic size of the reaction videos. The board uses it to size the player
+  // before a video's metadata is loaded, so the player does not resize on load.
+  reaction_video_width?: number;
+  reaction_video_height?: number;
 
   // example: https://your.image.cdn/wf/2025/${team_id}.jpg
   // ${team_id} will be replaced with the team id
