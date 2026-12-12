@@ -28,6 +28,19 @@ Board 的配置分为三个文件：
 
 热身赛可以指向同级正式赛的文件来复用数据，例如 `"team": { "url": "../shanghai/team.json" }`。
 
+### 比赛链接
+
+`link` 用于配置比赛首页和报名链接等可选信息：
+
+```json
+{
+  "link": {
+    "homepage": "https://example.com/contest",
+    "registration": "https://example.com/contest/register"
+  }
+}
+```
+
 ## team.json
 
 - 这个文件中存了所有队伍的信息，是一个 JSON 数组。

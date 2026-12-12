@@ -28,6 +28,19 @@ Board configuration consists of three JSON files:
 
 Warm-up contests can reuse the official contest's files by pointing at the sibling directory, for example `"team": { "url": "../shanghai/team.json" }`.
 
+### Contest links
+
+`link` stores optional external links for the contest index:
+
+```json
+{
+  "link": {
+    "homepage": "https://example.com/contest",
+    "registration": "https://example.com/contest/register"
+  }
+}
+```
+
 ## team.json
 
 This file stores information for all teams as a JSON array.

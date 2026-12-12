@@ -1,4 +1,5 @@
 import type { Image, Text } from "./basic-types";
+import type { ContestLink } from "./contest";
 
 export interface ContestIndexConfig {
   contest_name: Text;
@@ -6,6 +7,7 @@ export interface ContestIndexConfig {
   end_time: number;
   frozen_time: number;
   logo: Image;
+  link?: ContestLink;
 }
 
 export interface ContestIndex {

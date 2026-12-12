@@ -78,6 +78,11 @@ export interface SocialMedia {
   youtube?: string;
 }
 
+export interface ContestLink {
+  homepage?: string;
+  registration?: string;
+}
+
 export interface Contest {
   contest_name: Text;
   description?: Text;
@@ -113,6 +118,7 @@ export interface Contest {
   seat_map?: DataItem | SeatMap;
 
   board_link?: string;
+  link?: ContestLink;
   version?: string;
 
   social_media?: SocialMedia;

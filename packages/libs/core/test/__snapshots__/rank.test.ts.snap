@@ -74,6 +74,7 @@ Contest {
     },
   },
   "id": "",
+  "link": undefined,
   "logo": {
     "preset": "CCPC",
   },

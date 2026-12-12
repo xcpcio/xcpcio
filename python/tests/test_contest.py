@@ -1,5 +1,5 @@
 from xcpcio import constants
-from xcpcio.types import BalloonColor, Contest, ContestOptions, DataItem, Image
+from xcpcio.types import BalloonColor, Contest, ContestLink, ContestOptions, DataItem, Image
 
 
 class TestContest:
@@ -24,6 +24,7 @@ class TestContest:
         assert contest.group is None
         assert contest.tag is None
         assert contest.board_link is None
+        assert contest.link is None
         assert contest.version is None
 
         # Check default values
@@ -42,7 +43,6 @@ class TestContest:
             end_time=1234567890 + 5 * 60 * 60,  # 5 hours later
             frozen_time=60 * 60,  # 1 hour before end
             penalty=20 * 60,  # 20 minutes
-            problem_quantity=12,
             problem_id=["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"],
             medal="icpc",  # Use Literal value
             options=contest_options,
@@ -75,6 +75,26 @@ class TestContest:
         contest_json = contest.model_dump_json()
         reconstructed_contest = Contest.model_validate_json(contest_json)
         assert reconstructed_contest == contest
+
+    def test_contest_link(self):
+        """Test the optional contest index links"""
+        contest = Contest.model_validate(
+            {
+                "contest_name": "Test Contest",
+                "link": {
+                    "homepage": "https://example.com/contest",
+                    "registration": "https://example.com/contest/register",
+                },
+            }
+        )
+
+        assert isinstance(contest.link, ContestLink)
+        assert contest.link.homepage == "https://example.com/contest"
+        assert contest.link.registration == "https://example.com/contest/register"
+        assert contest.model_dump(exclude_none=True)["link"] == {
+            "homepage": "https://example.com/contest",
+            "registration": "https://example.com/contest/register",
+        }
 
     def test_contest_team_reference(self):
         """Test a contest referencing an external team file"""

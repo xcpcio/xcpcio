@@ -226,6 +226,11 @@ class SocialMedia(BaseModel):
     youtube: Optional[str] = None
 
 
+class ContestLink(BaseModel):
+    homepage: Optional[str] = None
+    registration: Optional[str] = None
+
+
 class ContestOptions(BaseModel):
     enable_organization: Optional[bool] = None
     calculation_of_penalty: Optional[CalculationOfPenalty] = None
@@ -286,6 +291,7 @@ class Contest(BaseModel):
     seat_map: Optional[Union[DataItem, SeatMap]] = None
 
     board_link: Optional[str] = None
+    link: Optional[ContestLink] = None
     version: Optional[str] = None
 
     social_media: Optional[SocialMedia] = None
