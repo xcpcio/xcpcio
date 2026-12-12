@@ -14,6 +14,8 @@ export class ContestOptions {
   submissionHasRealtimeReactionStreamField: boolean;
 
   reactionVideoUrlTemplate?: string;
+  reactionVideoWidth?: number;
+  reactionVideoHeight?: number;
   submissionExternalUrlTemplate?: string;
 
   teamPhotoTemplate?: Image;
@@ -74,6 +76,8 @@ export function createContestOptions(contestOptionsJSON: IContestOptions = {}): 
 
   o.submissionEnableActionField = o.submissionHasReactionField || o.submissionHasExternalUrlField || o.submissionHasRealtimeReactionStreamField;
   o.reactionVideoUrlTemplate = j.reaction_video_url_template;
+  o.reactionVideoWidth = j.reaction_video_width;
+  o.reactionVideoHeight = j.reaction_video_height;
   o.teamPhotoTemplate = j.team_photo_url_template;
   o.organizationLogoTemplate = j.organization_logo_template;
 

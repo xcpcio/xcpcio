@@ -536,6 +536,8 @@ function closeRealtimeStreamModal() {
           :submission-reaction="currentSubmissionReaction"
           :has-previous="hasPreviousReaction"
           :has-next="hasNextReaction"
+          :reaction-video-width="rank.contest.options.reactionVideoWidth"
+          :reaction-video-height="rank.contest.options.reactionVideoHeight"
           @close="closeVideoModal"
           @previous="showPreviousReaction"
           @next="showNextReaction"

@@ -1,24 +1,43 @@
 <script setup lang="ts">
 import type { SubmissionReaction } from "@xcpcio/types";
 
+import { getReactionVideoAspectRatio, setReactionVideoAspectRatio } from "@board/composables/reactionVideo";
+
 const props = defineProps<{
   isOpen: boolean;
   submissionReaction: SubmissionReaction;
   width?: string;
   hasPrevious?: boolean;
   hasNext?: boolean;
+  reactionVideoWidth?: number;
+  reactionVideoHeight?: number;
 }>();
 
 const emit = defineEmits(["close", "previous", "next"]);
 
+// The contest config can declare the videos' intrinsic size; use it until the
+// loaded metadata provides the real ratio.
+const defaultVideoAspectRatio = computed(() => {
+  const { reactionVideoWidth: width, reactionVideoHeight: height } = props;
+
+  return width && height ? width / height : undefined;
+});
+
 const videoPlayer = ref<HTMLVideoElement | null>(null);
-const videoAspectRatio = ref<number | null>(null);
+const videoAspectRatio = ref<number | null>(
+  getReactionVideoAspectRatio(props.submissionReaction.url)
+  ?? defaultVideoAspectRatio.value
+  ?? null,
+);
+const isVideoSized = computed(() => videoAspectRatio.value !== null);
 
 function onLoadedMetadata(event: Event) {
   const player = event.currentTarget as HTMLVideoElement;
 
   if (player.videoWidth > 0 && player.videoHeight > 0) {
-    videoAspectRatio.value = player.videoWidth / player.videoHeight;
+    const aspectRatio = player.videoWidth / player.videoHeight;
+    videoAspectRatio.value = aspectRatio;
+    setReactionVideoAspectRatio(player.currentSrc || props.submissionReaction.url, aspectRatio);
   }
 }
 
@@ -171,8 +190,13 @@ watch(() => props.isOpen, async (newValue) => {
   }
 }, { immediate: true });
 
-watch(() => props.submissionReaction.url, () => {
-  videoAspectRatio.value = null;
+watch(() => props.submissionReaction.url, (url) => {
+  // Keep the previous size while the next video loads instead of collapsing to
+  // the browser's default 2:1 box; use the cached size or the config when known.
+  const knownAspectRatio = getReactionVideoAspectRatio(url) ?? defaultVideoAspectRatio.value;
+  if (knownAspectRatio) {
+    videoAspectRatio.value = knownAspectRatio;
+  }
 
   if (props.isOpen) {
     void playVideo();
@@ -189,11 +213,33 @@ watch(() => props.submissionReaction.url, () => {
     @click="closeModalOnBackgroundClick"
   >
     <div
+      v-if="!isVideoSized"
+      absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none
+    >
+      <div
+        i-carbon-circle-dash animate-spin text-4xl text-white
+        role="status"
+        aria-label="Loading"
+      />
+      <button
+        type="button"
+        class="pointer-events-auto flex items-center justify-center rounded-full bg-black/45 p-2 text-white backdrop-blur transition-colors hover:bg-black/70"
+        aria-label="Close"
+        @click.stop="closeModal"
+      >
+        <span i-ion-close-circle-outline text-2xl />
+      </button>
+    </div>
+
+    <div
       bg-white
       shadow
       relative overflow-hidden
-      class="max-w-[calc(100vw-1rem)]"
-      :class="[width ?? 'w-[540px]']"
+      class="max-w-[calc(100vw-1rem)] transition-opacity duration-200"
+      :class="[
+        width ?? 'w-[540px]',
+        isVideoSized ? 'opacity-100' : 'opacity-0 pointer-events-none',
+      ]"
       :style="{ maxWidth: panelMaxWidth }"
       @click.stop
       @touchstart.capture="onTouchStart"
@@ -208,6 +254,7 @@ watch(() => props.submissionReaction.url, () => {
         playsinline
         preload="metadata"
         class="block w-full h-auto max-h-[85vh] object-contain bg-black"
+        :style="{ aspectRatio: videoAspectRatio ?? undefined }"
         @loadedmetadata="onLoadedMetadata"
       >
         <source
