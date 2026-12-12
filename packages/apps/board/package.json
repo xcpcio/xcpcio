@@ -1,7 +1,7 @@
 {
   "name": "@xcpcio/board-app",
   "type": "module",
-  "version": "0.104.1",
+  "version": "0.104.2",
   "description": "The ICPC Series Competition Leaderboard Visualization Engine",
   "author": "Dup4 <dup4@xcpcio.com>",
   "license": "MIT",
