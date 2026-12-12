@@ -1,5 +1,5 @@
 from xcpcio import constants
-from xcpcio.types import BalloonColor, Contest, ContestOptions, Image
+from xcpcio.types import BalloonColor, Contest, ContestOptions, DataItem, Image
 
 
 class TestContest:
@@ -75,6 +75,31 @@ class TestContest:
         contest_json = contest.model_dump_json()
         reconstructed_contest = Contest.model_validate_json(contest_json)
         assert reconstructed_contest == contest
+
+    def test_contest_team_reference(self):
+        """Test a contest referencing an external team file"""
+        contest = Contest.model_validate(
+            {
+                "contest_name": "Warm-up",
+                "team": {"url": "../official/team.json"},
+            }
+        )
+
+        assert isinstance(contest.team, DataItem)
+        assert contest.team.url == "../official/team.json"
+        assert contest.model_dump(exclude_none=True)["team"] == {"url": "../official/team.json"}
+
+    def test_contest_inline_teams(self):
+        """Test inline teams in a contest"""
+        contest = Contest.model_validate(
+            {
+                "contest_name": "Warm-up",
+                "team": [{"id": "1", "name": "Team 1"}],
+            }
+        )
+
+        assert contest.team.root[0].id == "1"
+        assert contest.team.root[0].name == "Team 1"
 
     def test_contest_with_colors_and_images(self):
         """Test Contest with balloon colors, logo, and banner"""

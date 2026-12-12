@@ -281,6 +281,7 @@ class Contest(BaseModel):
 
     options: Optional[ContestOptions] = None
 
+    team: Optional[Union[DataItem, Teams]] = None
     organizations: Optional[Union[DataItem, Organizations]] = None
     seat_map: Optional[Union[DataItem, SeatMap]] = None
 

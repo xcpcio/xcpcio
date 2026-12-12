@@ -11,6 +11,23 @@ Board 的配置分为三个文件：
 - [配置生成脚本](https://github.com/XCPCIO/XCPCIO-Board-Spider/blob/main/generate-config/gen-config.py)
 - 一场比赛所有的配置都在这个文件中，可以看看配置生成脚本来得知有哪些配置项。
 
+### 引用数据
+
+`config.json` 可以引用独立的 JSON 文件，而不必把数据内嵌在配置中。相对路径基于比赛目录解析；绝对 `http(s)` URL 原样使用。
+
+```json
+{
+  "team": { "url": "team.json" },
+  "organizations": { "url": "organizations.json" },
+  "seat_map": { "url": "seat_map.json" }
+}
+```
+
+- **`team`** 可选，默认读取比赛目录下的 `team.json`。支持 URL 引用或内嵌队伍数组。使用 `#allInOne=true` 加载时，合并后的数据已包含队伍，该字段会被忽略。
+- **`organizations`** 和 **`seat_map`** 可选，没有对应数据时省略。
+
+热身赛可以指向同级正式赛的文件来复用数据，例如 `"team": { "url": "../shanghai/team.json" }`。
+
 ## team.json
 
 - 这个文件中存了所有队伍的信息。

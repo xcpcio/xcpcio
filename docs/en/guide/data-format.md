@@ -11,6 +11,23 @@ Board configuration consists of three JSON files:
 - [Configuration Generation Script](https://github.com/XCPCIO/XCPCIO-Board-Spider/blob/main/generate-config/gen-config.py)
 - All configuration for a contest is stored in this file. You can refer to the configuration generation script to understand available configuration options.
 
+### Referenced data
+
+`config.json` can point at separate JSON files instead of embedding the data. Relative URLs are resolved against the contest directory; absolute `http(s)` URLs are used as-is.
+
+```json
+{
+  "team": { "url": "team.json" },
+  "organizations": { "url": "organizations.json" },
+  "seat_map": { "url": "seat_map.json" }
+}
+```
+
+- **`team`** is optional and defaults to `team.json` in the contest directory. It accepts either a URL reference or an inline array of teams. When the board is loaded with `#allInOne=true`, the combined payload already contains teams and this field is ignored.
+- **`organizations`** and **`seat_map`** are optional; omit them when the contest has no such data.
+
+Warm-up contests can reuse the official contest's files by pointing at the sibling directory, for example `"team": { "url": "../shanghai/team.json" }`.
+
 ## team.json
 
 This file stores information for all teams.
