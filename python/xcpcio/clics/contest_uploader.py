@@ -151,8 +151,8 @@ class UploaderConfig:
     version: Optional[str] = None
     ssl_verify: bool = True
     ssl_ca_cert: Optional[Path] = None
-    upload_logo: bool = False
-    upload_banner: bool = False
+    upload_logo: bool = True
+    upload_banner: bool = True
 
     def to_clics_api_config(self) -> ClicsApiConfig:
         return ClicsApiConfig(
