@@ -6,11 +6,39 @@ XCPCIO provides 3 powerful Python CLI tools for working with CCS (Contest Contro
 
 ## Installation
 
+### pip
+
 ```bash
 pip install xcpcio
 
 # For users in Mainland China, use Tsinghua mirror for faster installation:
 pip install xcpcio -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) can install the CLI tools in an isolated environment or run them without installing:
+
+```bash
+# Install xcpcio as a uv tool; this puts clics-uploader, clics-archiver and clics-server on PATH
+uv tool install xcpcio
+
+# Or run a tool directly without installing it
+uvx --from xcpcio clics-uploader --help
+```
+
+`--from xcpcio` is required with `uvx` because the command names differ from the package name.
+Upgrade an installed tool later with `uv tool upgrade xcpcio`.
+
+For users in Mainland China, point uv at the Tsinghua PyPI mirror:
+
+```bash
+# Set the mirror for all uv commands in the current shell
+export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
+
+# Or pass the mirror per command
+uv tool install xcpcio --default-index https://pypi.tuna.tsinghua.edu.cn/simple
+uvx --default-index https://pypi.tuna.tsinghua.edu.cn/simple --from xcpcio clics-uploader --help
 ```
 
 ## clics-uploader
@@ -21,6 +49,16 @@ Upload CLICS Contest API data to XCPCIO with continuous polling support.
 
 ```bash
 clics-uploader \
+  --base-url https://domjudge/api \
+  --contest-id contest123 \
+  -u admin -p secret \
+  --xcpcio-api-token YOUR_TOKEN
+```
+
+With uv, you can run the uploader without installing it:
+
+```bash
+uvx --from xcpcio clics-uploader \
   --base-url https://domjudge/api \
   --contest-id contest123 \
   -u admin -p secret \
