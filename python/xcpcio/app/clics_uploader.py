@@ -9,6 +9,21 @@ from xcpcio import __version__
 from xcpcio.clics.clics_api_client import APICredentials
 from xcpcio.clics.contest_uploader import ContestUploader, UploaderConfig
 
+XCPCIO_API_URL = "https://api.xcpcio.com"
+XCPCIO_API_I18N_URL = "https://api-i18n.xcpcio.com"
+
+TOKEN_SUFFIX_TO_API_URL = {
+    "SH": XCPCIO_API_URL,
+    "HK": XCPCIO_API_I18N_URL,
+}
+
+
+def resolve_xcpcio_api_url(token: str, api_url: Optional[str] = None) -> str:
+    """Resolve the XCPCIO API URL from an explicit URL or the token suffix."""
+    if api_url:
+        return api_url
+    return TOKEN_SUFFIX_TO_API_URL.get(token[-2:].upper(), XCPCIO_API_URL)
+
 
 def setup_logging(level: str = "INFO"):
     logging.basicConfig(
@@ -23,7 +38,14 @@ def setup_logging(level: str = "INFO"):
 @click.option("--contest-id", required=True, help="Contest ID to fetch")
 @click.option("--username", "-u", required=True, help="HTTP Basic Auth username for CLICS API")
 @click.option("--password", "-p", required=True, help="HTTP Basic Auth password for CLICS API")
-@click.option("--xcpcio-api-url", default="https://api.xcpcio.com", help="XCPCIO API URL")
+@click.option(
+    "--xcpcio-api-url",
+    default=None,
+    help=(
+        "XCPCIO API URL (default: derived from the token suffix, "
+        "SH -> https://api.xcpcio.com, HK -> https://api-i18n.xcpcio.com)"
+    ),
+)
 @click.option("--xcpcio-api-token", required=True, help="XCPCIO API token")
 @click.option(
     "--cache-dir", type=click.Path(path_type=Path), help="Directory for checksum cache files (default: ~/.xcpcio/)"
@@ -59,7 +81,7 @@ def main(
     contest_id: str,
     username: str,
     password: str,
-    xcpcio_api_url: str,
+    xcpcio_api_url: Optional[str],
     xcpcio_api_token: str,
     cache_dir: Optional[Path],
     timeout: int,
@@ -87,6 +109,8 @@ def main(
         log_level = "DEBUG"
 
     setup_logging(log_level)
+
+    xcpcio_api_url = resolve_xcpcio_api_url(xcpcio_api_token, xcpcio_api_url)
 
     credentials = APICredentials(username=username, password=password)
     config = UploaderConfig(

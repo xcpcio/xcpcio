@@ -35,7 +35,7 @@ clics-uploader \
 | `--contest-id`       |      | 要上传的比赛 ID (必需)                             |
 | `--username`         | `-u` | CLICS API 的 HTTP 基本认证用户名 (必需)            |
 | `--password`         | `-p` | CLICS API 的 HTTP 基本认证密码 (必需)              |
-| `--xcpcio-api-url`   |      | XCPCIO API URL                                     |
+| `--xcpcio-api-url`   |      | XCPCIO API URL (默认根据 token 后缀自动选择)       |
 | `--xcpcio-api-token` |      | XCPCIO API token (必需)                            |
 | `--cache-dir`        |      | 校验和缓存文件目录 (默认: ~/.xcpcio/)              |
 | `--timeout`          |      | 请求超时时间（秒）(默认: 30)                       |
@@ -44,6 +44,10 @@ clics-uploader \
 | `--verbose`          | `-v` | 启用详细日志 (等同于 --log-level DEBUG)            |
 | `--upload-logo`      |      | 获取并上传组织 logo (默认: 关闭)                   |
 | `--upload-banner`    |      | 获取并上传比赛 banner (默认: 关闭)                 |
+
+未指定 `--xcpcio-api-url` 时，上传器会根据 token 的最后两个字符选择端点：
+`SH` 使用 `https://api.xcpcio.com`，`HK` 使用 `https://api-i18n.xcpcio.com`，其他后缀回退到
+`https://api.xcpcio.com`。可以通过 `--xcpcio-api-url` 显式覆盖该选择。
 
 ### 工作原理
 
