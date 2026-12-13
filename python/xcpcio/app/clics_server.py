@@ -1,5 +1,4 @@
 import atexit
-import logging
 import shutil
 import tarfile
 import tempfile
@@ -11,15 +10,8 @@ import click
 import zstandard as zstd
 
 from xcpcio import __version__
+from xcpcio.app.common import setup_logging
 from xcpcio.clics.api_server.server import ContestAPIServer
-
-
-def setup_logging(level: str = "INFO"):
-    """Setup logging configuration"""
-    logging.basicConfig(
-        level=getattr(logging, level.upper()),
-        format="%(asctime)s [%(name)s] %(filename)s:%(lineno)d %(levelname)s: %(message)s",
-    )
 
 
 def extract_archive(archive_path: Path, dest_dir: Path) -> None:

@@ -5,7 +5,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 from pydantic import BaseModel
 
@@ -221,11 +221,32 @@ class ContestUploader:
                 validation = response.file_validations.get(file_key)
                 if validation:
                     if validation.checksum_valid:
-                        self._cache.update_checksum(file_key, file_map[file_key].content)
+                        file_data = file_map[file_key]
+                        checksum = file_data.checksum or self._cache.calculate_checksum(file_data.content)
+                        self._cache.update_checksum_value(file_key, checksum)
                     else:
                         logger.warning(f"File checksum validation failed for {file_key}: {validation.message}")
                 else:
                     logger.warning(f"No validation result for {file_key}, will retry on next poll")
+
+    def _stage_json(
+        self,
+        filename: str,
+        data: Any,
+        api_files: Dict[str, FileData],
+        changed_api_files: list[str],
+        unchanged_files: list[str],
+    ) -> bool:
+        """Stage serialized JSON for upload, returning whether it changed."""
+        content = json.dumps(data, ensure_ascii=False)
+        if self._cache.has_changed(filename, content):
+            checksum = self._cache.calculate_checksum(content)
+            api_files[filename] = FileData(content=content, checksum=checksum)
+            changed_api_files.append(filename)
+            return True
+
+        unchanged_files.append(filename)
+        return False
 
     async def _fetch_api_data(
         self,
@@ -235,15 +256,7 @@ class ContestUploader:
     ):
         api_data = await self._clics_client.fetch_api_info()
         if api_data:
-            filename = "api.json"
-            content = json.dumps(api_data, ensure_ascii=False)
-
-            if self._cache.has_changed(filename, content):
-                checksum = self._cache.calculate_checksum(content)
-                api_files[filename] = FileData(content=content, checksum=checksum)
-                changed_api_files.append(filename)
-            else:
-                unchanged_files.append(filename)
+            self._stage_json("api.json", api_data, api_files, changed_api_files, unchanged_files)
 
     async def _fetch_contest_data(
         self,
@@ -255,16 +268,7 @@ class ContestUploader:
 
         contest_data = await self._clics_client.fetch_json(f"contests/{self._config.contest_id}")
         if contest_data:
-            filename = "contest.json"
-            content = json.dumps(contest_data, ensure_ascii=False)
-            changed = self._cache.has_changed(filename, content)
-
-            if changed:
-                checksum = self._cache.calculate_checksum(content)
-                api_files[filename] = FileData(content=content, checksum=checksum)
-                changed_api_files.append(filename)
-            else:
-                unchanged_files.append(filename)
+            changed = self._stage_json("contest.json", contest_data, api_files, changed_api_files, unchanged_files)
 
             if self._config.upload_banner:
                 banner_files = await self._fetch_banner_data(contest_data, refresh_all=changed)
@@ -282,16 +286,7 @@ class ContestUploader:
         for endpoint in self.ENDPOINTS_TO_FETCH:
             data = await self._clics_client.fetch_json(f"contests/{self._config.contest_id}/{endpoint}")
             if data is not None:
-                filename = f"{endpoint}.json"
-                content = json.dumps(data, ensure_ascii=False)
-                changed = self._cache.has_changed(filename, content)
-
-                if changed:
-                    checksum = self._cache.calculate_checksum(content)
-                    api_files[filename] = FileData(content=content, checksum=checksum)
-                    changed_api_files.append(filename)
-                else:
-                    unchanged_files.append(filename)
+                changed = self._stage_json(f"{endpoint}.json", data, api_files, changed_api_files, unchanged_files)
 
                 if endpoint == "organizations" and self._config.upload_logo and isinstance(data, list):
                     logo_files = await self._fetch_logo_data(data, refresh_all=changed)
