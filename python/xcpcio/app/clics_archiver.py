@@ -1,7 +1,6 @@
 import asyncio
 import atexit
 import hashlib
-import logging
 import shutil
 import tarfile
 import tempfile
@@ -13,15 +12,8 @@ import click
 import zstandard as zstd
 
 from xcpcio import __version__
+from xcpcio.app.common import setup_logging
 from xcpcio.clics.contest_archiver import APICredentials, ArchiveConfig, ContestArchiver
-
-
-def setup_logging(level: str = "INFO"):
-    """Setup logging configuration"""
-    logging.basicConfig(
-        level=getattr(logging, level.upper()),
-        format="%(asctime)s [%(name)s] %(filename)s:%(lineno)d %(levelname)s: %(message)s",
-    )
 
 
 def calculate_checksums(file_path: Path) -> dict:
@@ -225,7 +217,6 @@ def main(
         click.echo(click.style("Archive interrupted by user", fg="yellow"), err=True)
         raise click.Abort()
     except Exception as e:
-        click.echo(click.style(f"Error during archive: {e}", fg="red"), err=True)
         raise click.ClickException(str(e))
 
 

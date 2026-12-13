@@ -1,11 +1,11 @@
 import asyncio
-import logging
 from pathlib import Path
 from typing import Optional
 
 import click
 
 from xcpcio import __version__
+from xcpcio.app.common import setup_logging
 from xcpcio.clics.clics_api_client import APICredentials
 from xcpcio.clics.contest_uploader import ContestUploader, UploaderConfig
 
@@ -23,13 +23,6 @@ def resolve_xcpcio_api_url(token: str, api_url: Optional[str] = None) -> str:
     if api_url:
         return api_url
     return TOKEN_SUFFIX_TO_API_URL.get(token[-2:].upper(), XCPCIO_API_URL)
-
-
-def setup_logging(level: str = "INFO"):
-    logging.basicConfig(
-        level=getattr(logging, level.upper()),
-        format="%(asctime)s [%(name)s] %(filename)s:%(lineno)d %(levelname)s: %(message)s",
-    )
 
 
 @click.command()
@@ -143,7 +136,6 @@ def main(
         click.echo(click.style("\nClics Uploader stopped by user", fg="yellow"), err=True)
         raise click.Abort()
     except Exception as e:
-        click.echo(click.style(f"Error: {e}", fg="red"), err=True)
         raise click.ClickException(str(e))
 
 
