@@ -35,7 +35,7 @@ clics-uploader \
 | `--contest-id`       |       | Contest ID to upload (required)                          |
 | `--username`         | `-u`  | HTTP Basic Auth username for CLICS API (required)        |
 | `--password`         | `-p`  | HTTP Basic Auth password for CLICS API (required)        |
-| `--xcpcio-api-url`   |       | XCPCIO API URL                                           |
+| `--xcpcio-api-url`   |       | XCPCIO API URL (default: derived from the token suffix)  |
 | `--xcpcio-api-token` |       | XCPCIO API token (required)                              |
 | `--cache-dir`        |       | Directory for checksum cache files (default: ~/.xcpcio/) |
 | `--timeout`          |       | Request timeout in seconds (default: 30)                 |
@@ -44,6 +44,10 @@ clics-uploader \
 | `--verbose`          | `-v`  | Enable verbose logging (same as --log-level DEBUG)       |
 | `--upload-logo`      |       | Fetch and upload organization logos (default: disabled)  |
 | `--upload-banner`    |       | Fetch and upload the contest banner (default: disabled)  |
+
+When `--xcpcio-api-url` is omitted, the uploader picks the endpoint from the last two characters of the token:
+`SH` uses `https://api.xcpcio.com`, `HK` uses `https://api-i18n.xcpcio.com`, and any other suffix falls back to
+`https://api.xcpcio.com`. Pass `--xcpcio-api-url` to override the selection explicitly.
 
 ### How It Works
 
