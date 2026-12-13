@@ -6,11 +6,39 @@ XCPCIO 提供了 3 个强大的 Python CLI 工具，用于处理 CCS（Contest C
 
 ## 安装
 
+### pip
+
 ```bash
 pip install xcpcio
 
 # 中国大陆用户推荐使用清华大学镜像源以获得更快的安装速度：
 pip install xcpcio -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) 可以将 CLI 工具安装到隔离环境中，也可以直接运行而无需安装：
+
+```bash
+# 将 xcpcio 安装为 uv tool，clics-uploader、clics-archiver 和 clics-server 会加入 PATH
+uv tool install xcpcio
+
+# 或者不安装，直接运行工具
+uvx --from xcpcio clics-uploader --help
+```
+
+由于命令名与包名不同，使用 `uvx` 时必须带上 `--from xcpcio`。
+之后可以用 `uv tool upgrade xcpcio` 升级已安装的工具。
+
+中国大陆用户可以将 uv 指向清华 PyPI 镜像：
+
+```bash
+# 在当前 shell 中为所有 uv 命令设置镜像
+export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
+
+# 或者只在单次命令中指定镜像
+uv tool install xcpcio --default-index https://pypi.tuna.tsinghua.edu.cn/simple
+uvx --default-index https://pypi.tuna.tsinghua.edu.cn/simple --from xcpcio clics-uploader --help
 ```
 
 ## clics-uploader
@@ -21,6 +49,16 @@ pip install xcpcio -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ```bash
 clics-uploader \
+  --base-url https://domjudge/api \
+  --contest-id contest123 \
+  -u admin -p secret \
+  --xcpcio-api-token YOUR_TOKEN
+```
+
+使用 uv 时，无需安装即可运行上传器：
+
+```bash
+uvx --from xcpcio clics-uploader \
   --base-url https://domjudge/api \
   --contest-id contest123 \
   -u admin -p secret \
