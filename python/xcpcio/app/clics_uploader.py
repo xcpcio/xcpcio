@@ -68,13 +68,13 @@ def setup_logging(level: str = "INFO"):
 )
 @click.option(
     "--upload-logo/--no-upload-logo",
-    default=False,
-    help="Fetch organization logos from CLICS API and upload them to XCPCIO",
+    default=True,
+    help="Fetch organization logos from CLICS API and upload them to XCPCIO (default: enabled)",
 )
 @click.option(
     "--upload-banner/--no-upload-banner",
-    default=False,
-    help="Fetch the contest banner from CLICS API and upload it to XCPCIO",
+    default=True,
+    help="Fetch the contest banner from CLICS API and upload it to XCPCIO (default: enabled)",
 )
 def main(
     base_url: str,

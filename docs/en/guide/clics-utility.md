@@ -42,8 +42,8 @@ clics-uploader \
 | `--max-concurrent`   |       | Max concurrent requests for CLICS API (default: 10)      |
 | `--log-level`        |       | Log level: DEBUG, INFO, WARNING, ERROR (default: INFO)   |
 | `--verbose`          | `-v`  | Enable verbose logging (same as --log-level DEBUG)       |
-| `--upload-logo`      |       | Fetch and upload organization logos (default: disabled)  |
-| `--upload-banner`    |       | Fetch and upload the contest banner (default: disabled)  |
+| `--upload-logo`      |       | Fetch and upload organization logos (default: enabled)   |
+| `--upload-banner`    |       | Fetch and upload the contest banner (default: enabled)   |
 
 When `--xcpcio-api-url` is omitted, the uploader picks the endpoint from the last two characters of the token:
 `SH` uses `https://api.xcpcio.com`, `HK` uses `https://api-i18n.xcpcio.com`, and any other suffix falls back to
@@ -59,13 +59,14 @@ The uploader:
 4. Polls every 5 seconds for updates
 5. Continues until interrupted (Ctrl+C)
 
-When `--upload-logo` is enabled, organization logos are fetched from the CLICS API and uploaded to XCPCIO as
-`organizations/{organization_id}/{filename}`. Logos are revalidated on every poll with HTTP conditional requests
-(`If-None-Match` / `If-Modified-Since`) and uploaded only when they change. If the CLICS API does not provide
-validators, logos are re-fetched when the organizations data changes.
+Organization logos are uploaded by default (disable with `--no-upload-logo`). Logos are fetched from the CLICS API
+and uploaded to XCPCIO as `organizations/{organization_id}/{filename}`. Logos are revalidated on every poll with
+HTTP conditional requests (`If-None-Match` / `If-Modified-Since`) and uploaded only when they change. If the CLICS
+API does not provide validators, logos are re-fetched when the organizations data changes.
 
-When `--upload-banner` is enabled, the contest banner is fetched from the CLICS API and uploaded to XCPCIO as
-`contest/{filename}`. Banners are revalidated on every poll with HTTP conditional requests, the same as logos.
+The contest banner is uploaded by default (disable with `--no-upload-banner`). The banner is fetched from the CLICS
+API and uploaded to XCPCIO as `contest/{filename}`. Banners are revalidated on every poll with HTTP conditional
+requests, the same as logos.
 
 ### Advanced Usage
 
