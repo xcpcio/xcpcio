@@ -123,28 +123,6 @@ export function createProblems(problemsJSON: IProblems): Problems {
   return problemsJSON.map(pJSON => createProblem(pJSON));
 }
 
-export function createProblemsByProblemIds(problemIds: string[], balloonColors?: BalloonColor[]): Problems {
-  const problems = problemIds.map((label: string, index: number) => {
-    const p = new Problem();
-    p.id = index.toString();
-    p.label = label;
-
-    return p;
-  });
-
-  if (balloonColors !== undefined && balloonColors !== null) {
-    for (const index in balloonColors) {
-      problems[index].balloonColor = _.cloneDeep(balloonColors[index]);
-    }
-  }
-
-  problems.forEach((p) => {
-    p.balloonColor.color = getWhiteOrBlackColor(p.balloonColor.background_color as string);
-  });
-
-  return problems;
-}
-
 export class TeamProblemStatistics {
   isFirstSolved: boolean;
 

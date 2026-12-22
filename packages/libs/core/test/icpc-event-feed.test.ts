@@ -128,7 +128,7 @@ describe("icpc event feed", () => {
       start_time: 0,
       end_time: 3600,
       penalty: 1200,
-      problem_id: ["A"],
+      problems: [{ id: "0", label: "A" }],
       group: {
         official: "Official",
       },

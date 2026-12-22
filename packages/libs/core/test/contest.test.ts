@@ -29,6 +29,7 @@ describe("contest", () => {
           },
           "id": "0",
           "label": "A",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -40,6 +41,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -48,6 +51,7 @@ describe("contest", () => {
           },
           "id": "1",
           "label": "B",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -59,6 +63,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -67,6 +73,7 @@ describe("contest", () => {
           },
           "id": "2",
           "label": "C",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -78,6 +85,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -86,6 +95,7 @@ describe("contest", () => {
           },
           "id": "3",
           "label": "D",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -97,6 +107,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -105,6 +117,7 @@ describe("contest", () => {
           },
           "id": "4",
           "label": "E",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -116,6 +129,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -124,6 +139,7 @@ describe("contest", () => {
           },
           "id": "5",
           "label": "F",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -135,6 +151,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -143,6 +161,7 @@ describe("contest", () => {
           },
           "id": "6",
           "label": "G",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -154,6 +173,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -162,6 +183,7 @@ describe("contest", () => {
           },
           "id": "7",
           "label": "H",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -173,6 +195,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -181,6 +205,7 @@ describe("contest", () => {
           },
           "id": "8",
           "label": "I",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -192,6 +217,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -200,6 +227,7 @@ describe("contest", () => {
           },
           "id": "9",
           "label": "J",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -211,6 +239,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -219,6 +249,7 @@ describe("contest", () => {
           },
           "id": "10",
           "label": "K",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -230,6 +261,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -238,6 +271,7 @@ describe("contest", () => {
           },
           "id": "11",
           "label": "L",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -249,6 +283,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
         Problem {
           "balloonColor": {
@@ -257,6 +293,7 @@ describe("contest", () => {
           },
           "id": "12",
           "label": "M",
+          "memoryLimit": undefined,
           "statistics": ProblemStatistics {
             "acceptedNum": 0,
             "attemptedNum": 0,
@@ -268,6 +305,8 @@ describe("contest", () => {
             "se": 0,
             "submittedNum": 0,
           },
+          "testDataCount": undefined,
+          "timeLimit": undefined,
         },
       ]
     `);

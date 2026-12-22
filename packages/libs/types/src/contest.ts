@@ -1,4 +1,4 @@
-import type { BalloonColor, DataItem, DateTimeISO8601String, Image, Organizations, StatusTimeDisplay, Text, TimeUnit } from "./basic-types";
+import type { DataItem, DateTimeISO8601String, Image, Organizations, StatusTimeDisplay, Text, TimeUnit } from "./basic-types";
 import type { Problem } from "./problem";
 import type { SeatMap } from "./seat-map";
 import type { Teams } from "./team";
@@ -91,9 +91,6 @@ export interface Contest {
   frozen_time?: number; // unit: seconds
 
   problems?: Array<Problem>;
-
-  problem_id?: Array<string>; // Array of problem identifiers (e.g., ["A", "B", "C"])
-  balloon_color?: Array<BalloonColor>; // Array of balloon colors corresponding to each problem
 
   status_time_display?: StatusTimeDisplay;
 

@@ -1,5 +1,5 @@
 from xcpcio import constants
-from xcpcio.types import BalloonColor, Contest, ContestOptions, DataItem, Image
+from xcpcio.types import BalloonColor, Contest, ContestOptions, DataItem, Image, Problem
 
 
 class TestContest:
@@ -15,9 +15,8 @@ class TestContest:
         assert contest.frozen_time == 60 * 60  # 1 hour
         assert contest.thaw_time == 0x3F3F3F3F3F3F3F3F
         assert contest.penalty == 20 * 60  # 20 minutes
-        assert contest.problem_id is None
+        assert contest.problems is None
         assert contest.medal is None
-        assert contest.balloon_color is None
         assert contest.logo is None
         assert contest.banner is None
         assert contest.banner_mode is None
@@ -42,8 +41,7 @@ class TestContest:
             end_time=1234567890 + 5 * 60 * 60,  # 5 hours later
             frozen_time=60 * 60,  # 1 hour before end
             penalty=20 * 60,  # 20 minutes
-            problem_quantity=12,
-            problem_id=["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"],
+            problems=[Problem(id="0", label="A")],
             medal="icpc",  # Use Literal value
             options=contest_options,
         )
@@ -51,9 +49,8 @@ class TestContest:
         assert contest.contest_name == "ICPC World Finals 2024"
         assert contest.start_time == 1234567890
         assert contest.end_time == 1234567890 + 5 * 60 * 60
-        assert len(contest.problem_id) == 12
-        assert contest.problem_id[0] == "A"
-        assert contest.problem_id[-1] == "L"
+        assert len(contest.problems) == 1
+        assert contest.problems[0].label == "A"
         assert contest.medal == "icpc"
         assert contest.options == contest_options
 
@@ -63,7 +60,7 @@ class TestContest:
             contest_name="Test Contest",
             start_time=1000000000,
             end_time=1000000000 + 60 * 60 * 5,
-            problem_id=["A", "B", "C", "D", "E"],
+            problems=[Problem(id="0", label="A", balloon_color=BalloonColor(color="#fff", background_color="red"))],
         )
 
         # Test model_dump
@@ -102,7 +99,7 @@ class TestContest:
         assert contest.team.root[0].name == "Team 1"
 
     def test_contest_with_colors_and_images(self):
-        """Test Contest with balloon colors, logo, and banner"""
+        """Test Contest with problem balloon colors, logo, and banner"""
         colors = [
             BalloonColor(color="#fff", background_color="rgba(255, 0, 0, 0.7)"),
             BalloonColor(color="#000", background_color="rgba(0, 255, 0, 0.7)"),
@@ -112,80 +109,21 @@ class TestContest:
 
         contest = Contest(
             contest_name="Contest with Media",
-            balloon_color=colors,
+            problems=[
+                Problem(id="0", label="A", balloon_color=colors[0]),
+                Problem(id="1", label="B", balloon_color=colors[1]),
+            ],
             logo=logo,
             banner=banner,
             banner_mode="ALL",  # Use correct Literal value
         )
 
-        assert len(contest.balloon_color) == 2
-        assert contest.balloon_color[0].color == "#fff"
-        assert contest.balloon_color[1].background_color == "rgba(0, 255, 0, 0.7)"
+        assert len(contest.problems) == 2
+        assert contest.problems[0].balloon_color.color == "#fff"
+        assert contest.problems[1].balloon_color.background_color == "rgba(0, 255, 0, 0.7)"
         assert contest.logo.url == "https://example.com/logo.png"
         assert contest.banner.url == "https://example.com/banner.jpg"
         assert contest.banner_mode == "ALL"
-
-    def test_append_balloon_color(self):
-        """Test append_balloon_color method"""
-        contest = Contest()
-
-        # Initially no colors
-        assert contest.balloon_color is None
-
-        # Add first color
-        red_color = BalloonColor(color="#fff", background_color="red")
-        contest.append_balloon_color(red_color)
-
-        assert contest.balloon_color is not None
-        assert len(contest.balloon_color) == 1
-        assert contest.balloon_color[0] == red_color
-
-        # Add second color
-        blue_color = BalloonColor(color="#fff", background_color="blue")
-        contest.append_balloon_color(blue_color)
-
-        assert len(contest.balloon_color) == 2
-        assert contest.balloon_color[1] == blue_color
-
-    def test_fill_problem_id(self):
-        """Test fill_problem_id method"""
-        contest = Contest()
-
-        # Initially empty
-        assert contest.problem_id is None
-
-        # Fill with A-E
-        contest.fill_problem_id(5)
-
-        assert len(contest.problem_id) == 5
-        assert contest.problem_id == ["A", "B", "C", "D", "E"]
-
-        # Test with larger quantity
-        contest.fill_problem_id(10)
-
-        assert len(contest.problem_id) == 10
-        assert contest.problem_id == ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
-
-    def test_fill_balloon_color(self):
-        """Test fill_balloon_color method"""
-        contest = Contest()
-
-        # Initially no colors
-        assert contest.balloon_color is None
-
-        # Fill problem IDs first, then balloon colors
-        contest.fill_problem_id(3)
-        contest.fill_balloon_color()
-
-        assert contest.balloon_color is not None
-        assert len(contest.balloon_color) == 3
-        assert all(isinstance(color, BalloonColor) for color in contest.balloon_color)
-
-        # Check first few default colors
-        assert contest.balloon_color[0].background_color == "rgba(189, 14, 14, 0.7)"
-        assert contest.balloon_color[0].color == "#fff"
-        assert contest.balloon_color[1].background_color == "rgba(149, 31, 217, 0.7)"
-        assert contest.balloon_color[1].color == "#fff"
 
     def test_contest_round_trip_serialization(self):
         """Test complete round-trip serialization with complex data"""
@@ -197,9 +135,13 @@ class TestContest:
             medal="ccpc",  # Use preset instead of dict
         )
 
-        # Add problem IDs and colors
-        contest.fill_problem_id(3)
-        contest.fill_balloon_color()
+        contest.problems = [
+            Problem(
+                id="0",
+                label="A",
+                balloon_color=BalloonColor(color="#fff", background_color="rgba(189, 14, 14, 0.7)"),
+            )
+        ]
 
         # Add logo
         contest.logo = Image(url="https://example.com/logo.png")
@@ -212,9 +154,8 @@ class TestContest:
         assert reconstructed_contest.contest_name == contest.contest_name
         assert reconstructed_contest.start_time == contest.start_time
         assert reconstructed_contest.end_time == contest.end_time
-        assert reconstructed_contest.problem_id == contest.problem_id
+        assert reconstructed_contest.problems == contest.problems
         assert reconstructed_contest.medal == contest.medal
-        assert len(reconstructed_contest.balloon_color) == len(contest.balloon_color)
         assert reconstructed_contest.logo.url == contest.logo.url
 
     def test_custom_group_and_status_display(self):
