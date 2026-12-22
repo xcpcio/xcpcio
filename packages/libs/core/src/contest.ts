@@ -10,7 +10,7 @@ import { I18nText } from "./basic-types";
 import { ContestOptions, createContestOptions } from "./contest-options";
 import { Group } from "./group";
 import { createOrganizations } from "./organization";
-import { createProblems, createProblemsByProblemIds } from "./problem";
+import { createProblems } from "./problem";
 import { createSeatMap } from "./seat-map";
 import { createDayJS, dayjs, getTimeDiff } from "./utils";
 
@@ -241,10 +241,6 @@ export function createContest(contestJSON: IContest): Contest {
   c.penalty = contestJSON.penalty;
 
   {
-    if (contestJSON.problem_id !== undefined && contestJSON.problem_id !== null) {
-      c.problems = createProblemsByProblemIds(contestJSON.problem_id, contestJSON.balloon_color);
-    }
-
     if (contestJSON.problems !== undefined && contestJSON.problems !== null) {
       c.problems = createProblems(contestJSON.problems);
     }

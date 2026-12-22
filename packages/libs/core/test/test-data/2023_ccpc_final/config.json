@@ -4,21 +4,98 @@
     "end_time": 1684044600,
     "frozen_time": 3600,
     "penalty": 1200,
-    "problem_quantity": 13,
-    "problem_id": [
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F",
-        "G",
-        "H",
-        "I",
-        "J",
-        "K",
-        "L",
-        "M"
+    "problems": [
+        {
+            "id": "0",
+            "label": "A",
+            "balloon_color": {
+                "background_color": "rgba(189, 14, 14, 0.7)"
+            }
+        },
+        {
+            "id": "1",
+            "label": "B",
+            "balloon_color": {
+                "background_color": "#951FD9"
+            }
+        },
+        {
+            "id": "2",
+            "label": "C",
+            "balloon_color": {
+                "background_color": "rgba(255, 255, 255, 0.7)"
+            }
+        },
+        {
+            "id": "3",
+            "label": "D",
+            "balloon_color": {
+                "background_color": "rgba(38, 185, 60, 0.7)"
+            }
+        },
+        {
+            "id": "4",
+            "label": "E",
+            "balloon_color": {
+                "background_color": "rgba(239, 217, 9, 0.7)"
+            }
+        },
+        {
+            "id": "5",
+            "label": "F",
+            "balloon_color": {
+                "background_color": "rgba(243, 88, 20, 0.7)"
+            }
+        },
+        {
+            "id": "6",
+            "label": "G",
+            "balloon_color": {
+                "background_color": "rgba(12, 76, 138, 0.7)"
+            }
+        },
+        {
+            "id": "7",
+            "label": "H",
+            "balloon_color": {
+                "background_color": "rgba(156, 155, 155, 0.7)"
+            }
+        },
+        {
+            "id": "8",
+            "label": "I",
+            "balloon_color": {
+                "background_color": "rgba(4, 154, 115, 0.7)"
+            }
+        },
+        {
+            "id": "9",
+            "label": "J",
+            "balloon_color": {
+                "background_color": "rgba(159, 19, 236, 0.7)"
+            }
+        },
+        {
+            "id": "10",
+            "label": "K",
+            "balloon_color": {
+                "background_color": "rgba(42, 197, 202, 0.7)"
+            }
+        },
+        {
+            "id": "11",
+            "label": "L",
+            "balloon_color": {
+                "background_color": "rgba(142, 56, 54, 0.7)"
+            }
+        },
+        {
+            "id": "12",
+            "label": "M",
+            "balloon_color": {
+                "background_color": "rgba(0, 0, 0, 0.7)"
+            }
+        }
     ],
     "group": {
         "official": "正式队伍",
@@ -37,64 +114,10 @@
             "bronze": 4
         }
     },
-    "balloon_color": [
-        {
-            "color": "#fff",
-            "background_color": "rgba(189, 14, 14, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "#951FD9"
-        },
-        {
-            "color": "#000",
-            "background_color": "rgba(255, 255, 255, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(38, 185, 60, 0.7)"
-        },
-        {
-            "color": "#000",
-            "background_color": "rgba(239, 217, 9, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(243, 88, 20, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(12, 76, 138, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(156, 155, 155, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(4, 154, 115, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(159, 19, 236, 0.7)"
-        },
-        {
-            "color": "#000",
-            "background_color": "rgba(42, 197, 202, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(142, 56, 54, 0.7)"
-        },
-        {
-            "color": "#fff",
-            "background_color": "rgba(0, 0, 0, 0.7)"
-        }
-    ],
     "logo": {
         "preset": "CCPC"
     },
     "options": {
-      "enable_organization": true
+        "enable_organization": true
     }
 }

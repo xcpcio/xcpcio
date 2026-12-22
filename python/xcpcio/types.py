@@ -265,9 +265,6 @@ class Contest(BaseModel):
 
     problems: Optional[Problems] = None
 
-    problem_id: Optional[List[str]] = None
-    balloon_color: Optional[List[BalloonColor]] = None
-
     status_time_display: Dict[str, bool] = constants.FULL_STATUS_TIME_DISPLAY
 
     medal: Optional[Union[Dict[str, Dict[str, int]], MedalPreset]] = None
@@ -291,34 +288,3 @@ class Contest(BaseModel):
     social_media: Optional[SocialMedia] = None
 
     thaw_time: int = Field(default=0x3F3F3F3F3F3F3F3F, exclude=True)
-
-    def append_balloon_color(self, color: BalloonColor):
-        if self.balloon_color is None:
-            self.balloon_color = []
-        self.balloon_color.append(color)
-        return self
-
-    def fill_problem_id(self, problem_quantity: int):
-        self.problem_id = [chr(ord("A") + i) for i in range(problem_quantity)]
-        return self
-
-    def fill_balloon_color(self):
-        default_balloon_color_list = [
-            BalloonColor(background_color="rgba(189, 14, 14, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(149, 31, 217, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(16, 32, 96, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(38, 185, 60, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(239, 217, 9, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(243, 88, 20, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(12, 76, 138, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(156, 155, 155, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(4, 154, 115, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(159, 19, 236, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(42, 197, 202, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(142, 56, 54, 0.7)", color="#fff"),
-            BalloonColor(background_color="rgba(144, 238, 144, 0.7)", color="#000"),
-            BalloonColor(background_color="rgba(77, 57, 0, 0.7)", color="#fff"),
-        ]
-        self.balloon_color = default_balloon_color_list[: len(self.problem_id)]
-
-        return self
